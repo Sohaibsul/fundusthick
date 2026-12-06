@@ -14,7 +14,7 @@ Main results (OLIVES, 87 patients, 759 visits with clinical CST, patient-level 5
 label-free OCT boundaries match a second human grader on Duke DME (4.8 / 5.0 um vs 4.9 um); ci-DME trial-stratified AUROC 0.899
 (pooled 0.938 with nested selection); biomarker AUROCs 0.80-0.89; Mondrian-calibrated intervals cover 89.9 % of edematous eyes
 (Gaussian 79.8 %); for OCT referral the uncertainty is not better than the predicted thickness. An equal-size seed ensemble of the
-strongest re-implemented baseline is as accurate as the FundusThick ensemble (ensembles, not architectures, decide accuracy).
+strongest re-implemented baseline is as accurate as FundusThick (averaging many networks, not the architecture, decides accuracy).
 
 ## Repository layout
 | Folder | Content |
@@ -42,7 +42,7 @@ Every code folder has a `FILES.md` with one line per script taken from the scrip
 4. **Tokens (optional design option):** cache the frozen tokens with `src/tokens/cache_ir_tokens.py` / `cache_fm_tokens.py`.
 5. **Train:** `python src/train/train_odf.py --arch ebrtok --enc f|zs|rfg|dinol --loss nll ...` (token variants) or `--arch ebrahimi` (no tokens), once per fold and seed
    (see the argument list at the top of the script and the commands recorded in `docs/protocol_log.md`).
-   The final ensemble = 5 token sources (`odf_ebr`, `odf_ebrtok`, `odf_ebrtok_zs`, `odf_ebrtok_rfg`, `odf_ebrtok_dinol`) x 3 seeds x 5 folds.
+   **FundusThick** (the reported model) averages, in each fold, the predictions of 15 networks: 5 token sources (`odf_ebr`, `odf_ebrtok`, `odf_ebrtok_zs`, `odf_ebrtok_rfg`, `odf_ebrtok_dinol`) x 3 seeds.
 6. **Evaluate:** `python src/eval/eval_odf.py <tags>` (main table), `src/eval/eval_metrics_p1.py` (extended metrics),
    `src/eval/eval_uncert.py` (uncertainty, conformal intervals, referral), `reproductions/eval_baselines.py` (published methods).
 7. **Without training:** download the weights below and run the evaluation scripts directly on them.

@@ -8,81 +8,81 @@ Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-
 
 | File | What it is |
 |---|---|
-| `fundusthick_ensemble/odf_ebr_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s1_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s1_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s1_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s1_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s1_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s2_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s2_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s2_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s2_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebr_s2_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s1_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s1_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s1_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s1_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s1_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s2_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s2_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s2_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s2_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_s2_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s1_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s1_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s1_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s1_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s1_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s2_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s2_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s2_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s2_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_zs_s2_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s1_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s1_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s1_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s1_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s1_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s2_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s2_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s2_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s2_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_rfg_s2_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s1_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s1_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s1_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s1_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s1_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s2_fold0.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s2_fold1.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s2_fold2.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s2_fold3.pt` | FundusThick ensemble member (token source x seed x fold) |
-| `fundusthick_ensemble/odf_ebrtok_dinol_s2_fold4.pt` | FundusThick ensemble member (token source x seed x fold) |
+| `fundusthick/odf_ebr_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s1_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s1_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s1_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s1_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s1_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s2_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s2_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s2_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s2_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebr_s2_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s1_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s1_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s1_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s1_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s1_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s2_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s2_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s2_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s2_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_s2_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s1_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s1_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s1_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s1_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s1_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s2_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s2_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s2_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s2_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_zs_s2_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s1_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s1_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s1_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s1_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s1_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s2_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s2_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s2_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s2_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_rfg_s2_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s1_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s1_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s1_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s1_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s1_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s2_fold0.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s2_fold1.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s2_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s2_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
+| `fundusthick/odf_ebrtok_dinol_s2_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
 | `fundusthick_base/odf_ebrx_fold0.pt` | FundusThick-Base (no tokens), used for the colour transfer and in Paper 3 |
 | `oct_ir_alignment/vam_fold0` | OCT-IR aligned token encoder (OCTCube-IR) per fold |
 | `reproductions/deeprt/odf_deeprt_fold0.pt` | reproduced DeepRT (Holmberg 2020) |
