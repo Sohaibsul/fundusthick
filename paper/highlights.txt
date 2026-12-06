@@ -1,0 +1,6 @@
+Highlights
+- Public benchmark: IR fundus to OCT thickness on OLIVES, three methods re-implemented
+- Ensembles, not architectures, determine CST and ci-DME accuracy
+- Label-free OCT boundaries match a second grader on Duke DME (4.8 / 5.0 um)
+- Line-pooled B-scan loss yields edema biomarker read-outs (AUROC 0.80-0.89)
+- Mondrian-calibrated intervals cover thick eyes; referral tested against baselines
