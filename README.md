@@ -1,3 +1,75 @@
 # FundusThick: OCT-supervised retinal thickness and DME from near-infrared fundus images (Paper 1 / Stage A of CUA-Net)
 
-Work in progress: the full documentation is added in the last commit.
+> Private research repository of the MS thesis *CUA-Net: A Clinically Guided Uncertainty-Aware Network for Multimodal DR Segmentation*
+> (Sohaib Sulman, FAST-NUCES Islamabad; supervisor Dr. Akhtar Jamil, co-supervisor Mr. Atif Saeed). Part of three repositories:
+> `fundusthick` (Paper 1, Stage A), `posh-net` (Paper 2, Stage B), `cuanet-grading` (Paper 3, Stage C and the end-to-end pipeline).
+
+## What this repository is
+FundusThick learns, from paired **near-infrared (IR) fundus images and OCT volumes**, to predict from the IR image alone:
+a macular **thickness map** (56 x 56 cells), its **uncertainty** (heteroscedastic head), the **central subfield thickness (CST)**,
+**centre-involving DME** (CST >= 300 um) and **nine OCT biomarkers** (line-pooled B-scan heads). OCT is used **only to build the
+training targets**; no manual label is used for training. It is Stage A of the CUA-Net thesis and Paper 1.
+
+Main results (OLIVES, 87 patients, 759 visits with clinical CST, patient-level 5-fold, out of fold):
+label-free OCT boundaries match a second human grader on Duke DME (4.8 / 5.0 um vs 4.9 um); ci-DME trial-stratified AUROC 0.899
+(pooled 0.938 with nested selection); biomarker AUROCs 0.80-0.89; Mondrian-calibrated intervals cover 89.9 % of edematous eyes
+(Gaussian 79.8 %); for OCT referral the uncertainty is not better than the predicted thickness. An equal-size seed ensemble of the
+strongest re-implemented baseline is as accurate as the FundusThick ensemble (ensembles, not architectures, decide accuracy).
+
+## Repository layout
+| Folder | Content |
+|---|---|
+| `src/data/` | label-free OCT thickness targets (`build_targets.py`, `oct_thickness.py`), OLIVES index, IR-OCT box registration, DME label checks |
+| `src/target_validation/` | validation of the automatic ILM/BM boundaries on Duke DME (graph search, U-Net, leave-one-subject-out) |
+| `src/tokens/` | caching of frozen foundation-model tokens (RETFound-Green, DINOv2-L, OCTCube) and the OCT-IR aligned encoder (`oct_alignment/`) |
+| `src/train/` | `train_odf.py`: FundusThick training (`--arch`, `--enc` token source, `--loss` heteroscedastic, biomarker heads); `train_dme_cls.py` |
+| `src/eval/` | out-of-fold evaluation: maps, CST, ci-DME, biomarkers, uncertainty, conformal intervals, referral, seeds |
+| `src/colour_transfer/` | exploratory transfer to colour photographs (red/green channel, crop-statistics control, Messidor-2 DME) |
+| `reproductions/` | evaluation of the three re-implemented published methods (DeepRT, Ebrahimi U-Net, Varadarajan classifier; they are trained with `src/train/train_odf.py --arch ...`) |
+| `paper/` | LaTeX source of Paper 1, figures and the figure scripts |
+| `results/` | summary tables written by the evaluation scripts (`METRICS_P1.md`, `ODF_SUMMARY*.md`, `UNCERT_SUMMARY.md`, ...) |
+| `docs/` | `protocol_log.md` (dated pre-registration of every experiment), `PATHS.md` (absolute paths used by the scripts) |
+
+Every code folder has a `FILES.md` with one line per script taken from the script's own header.
+
+## How to reproduce
+1. **Environment:** `pip install -r requirements.txt` (Python 3.12, PyTorch 2.5.1, CUDA 12.1).
+2. **Data:** download the datasets listed below. Then point the scripts to your folders:
+   `python tools/set_paths.py --map /mnt/cuanet/folder2/disk2=/your/root --map /media/sohaibsuleman/disk2=/your/root --map ~/Desktop/CUA-Net=/your/root/CUA-Net`
+   (`docs/PATHS.md` lists every absolute path the scripts use.)
+3. **Targets:** `python src/data/build_targets.py` builds the 56 x 56 OCT thickness target of every visit (no clinical label).
+   Validate the boundaries on Duke DME with the scripts in `src/target_validation/` (`p1e1_*.py`).
+4. **Tokens (optional design option):** cache the frozen tokens with `src/tokens/cache_ir_tokens.py` / `cache_fm_tokens.py`.
+5. **Train:** `python src/train/train_odf.py --arch ebrtok --enc f|zs|rfg|dinol --loss nll ...` (token variants) or `--arch ebrahimi` (no tokens), once per fold and seed
+   (see the argument list at the top of the script and the commands recorded in `docs/protocol_log.md`).
+   The final ensemble = 5 token sources (`odf_ebr`, `odf_ebrtok`, `odf_ebrtok_zs`, `odf_ebrtok_rfg`, `odf_ebrtok_dinol`) x 3 seeds x 5 folds.
+6. **Evaluate:** `python src/eval/eval_odf.py <tags>` (main table), `src/eval/eval_metrics_p1.py` (extended metrics),
+   `src/eval/eval_uncert.py` (uncertainty, conformal intervals, referral), `reproductions/eval_baselines.py` (published methods).
+7. **Without training:** download the weights below and run the evaluation scripts directly on them.
+
+## Reproductions of published methods
+`reproductions/` re-implements three published thickness / DME methods on the **same patient folds** as FundusThick:
+DeepRT (Holmberg et al., Nat. Mach. Intell. 2020, doi:10.1038/s42256-020-00247-1), the IR U-Net of Ebrahimi et al.
+(J. Pers. Med. 2026, doi:10.3390/jpm16070361; also trained with 15 seeds for the equal-size seed ensemble) and the classifier of
+Varadarajan et al. (Nat. Commun. 2020, doi:10.1038/s41467-019-13922-8). They are trained with `src/train/train_odf.py --arch deeprt | ebrahimi`
+and `src/train/train_dme_cls.py` (classifier) and evaluated with `reproductions/eval_baselines.py`; their weights are in `reproductions/` of the HF repository.
+
+## Datasets (public; download from the official sources described in these papers)
+- OLIVES (Prabhushankar et al., NeurIPS 2022 Datasets and Benchmarks): Spectralis IR images + OCT volumes, Prime and TREX-DME trials
+- Duke DME dataset (Chiu et al., Biomed. Opt. Express 2015, doi:10.1364/BOE.6.001172): 110 B-scans with two graders
+- IDRiD (Porwal et al., Data 2018, doi:10.3390/data3030025): A. Segmentation (81 images) and B. Disease Grading
+- Messidor-2 (Decenciere et al., Image Anal. Stereol. 2014, doi:10.5566/ias.1155) with the adjudicated grades of Krause et al. (Ophthalmology 2018, doi:10.1016/j.ophtha.2018.01.034)
+
+## Trained weights
+All final weights (and the weights of the reproduced methods) are in the private Hugging Face model repository
+**[sohaibsulman/fundusthick](https://huggingface.co/sohaibsulman/fundusthick)**. The full list with one line per file is in [`WEIGHTS.md`](WEIGHTS.md).
+
+## Protocol
+Every experiment was registered in `docs/protocol_log.md` (dated entry: data, model, metric and decision rule) **before** its test
+result was read; choices were made on validation data only, test sets were scored once, and results are reported whatever their sign.
+Paired bootstrap (2,000 resamples, seed 0); a 95 % interval that excludes zero is called significant.
+
+## Notes
+- Research code: each script is one experiment and records its purpose, inputs and outputs in its header (see `FILES.md` in each folder).
+- Absolute paths: see `docs/PATHS.md` and `tools/set_paths.py`.
+- Status: private until the paper is published; all rights reserved.
