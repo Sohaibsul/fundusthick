@@ -60,6 +60,15 @@ and `src/train/train_dme_cls.py` (classifier) and evaluated with `reproductions/
 - IDRiD (Porwal et al., Data 2018, doi:10.3390/data3030025): A. Segmentation (81 images) and B. Disease Grading
 - Messidor-2 (Decenciere et al., Image Anal. Stereol. 2014, doi:10.5566/ias.1155) with the adjudicated grades of Krause et al. (Ophthalmology 2018, doi:10.1016/j.ophtha.2018.01.034)
 
+## Data splits
+
+The exact OLIVES patient folds used in every experiment are in `src/data/splits/`:
+
+- `olives_index.csv`: the first index of the public OLIVES data, with the patient-level fold (`fold`, 0 to 4) of every visit.
+- `olives_index_v2.csv`: the cleaned index used in the paper (3,038 eye visits of 87 patients). It is built from `olives_index.csv` by `src/data/olives_index_v2.py` and keeps every patient in its fold. Test fold k is validated on fold k+1 and trained on the other three.
+
+The column `fundus_path` is relative to the data folder (for example `olives/extracted/...`). Set the data folder with `tools/set_paths.py`.
+
 ## Trained weights
 All final weights (and the weights of the reproduced methods) are in the private Hugging Face model repository
 **[sohaibsulman/fundusthick](https://huggingface.co/sohaibsulman/fundusthick)**. The full list with one line per file is in [`WEIGHTS.md`](WEIGHTS.md).
