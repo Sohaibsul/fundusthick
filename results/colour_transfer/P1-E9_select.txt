@@ -1,0 +1,6 @@
+round-1 file ft_red_train.csv: 0.5749
+centre meanstd IDRiD-train AUROC 0.5749
+centre hist    IDRiD-train AUROC 0.5782
+fovea  meanstd IDRiD-train AUROC 0.6181
+fovea  hist    IDRiD-train AUROC 0.6318
+CHOSEN: ('fovea', 'hist')

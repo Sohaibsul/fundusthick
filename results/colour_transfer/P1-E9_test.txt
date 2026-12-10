@@ -1,0 +1,9 @@
+P1-E9 second round, fovea crop + histogram match, red channel, ft_cst AUROC (round 1 in brackets)
+IDRiD-test new (n 103, DME 58): 0.566 [0.446, 0.676]
+IDRiD-test r1 (n 103, DME 58): 0.656 [0.546, 0.759]
+Messidor-2 new (n 1744, DME 151): 0.537 [0.485, 0.586]
+Messidor-2 r1 (n 1744, DME 151): 0.655 [0.602, 0.709]
+OEFI primary new (414 eyes, DME 51): 0.548 [0.453, 0.645]
+  OEFI all 1548 images new: 0.632 [0.594, 0.667]
+OEFI primary r1 (414 eyes, DME 51): 0.595 [0.497, 0.685]
+  OEFI all 1548 images r1: 0.435 [0.401, 0.469]

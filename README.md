@@ -24,7 +24,7 @@ strongest re-implemented baseline is as accurate as FundusThick (averaging many 
 | `src/tokens/` | caching of frozen foundation-model tokens (RETFound-Green, DINOv2-L, OCTCube) and the OCT-IR aligned encoder (`oct_alignment/`) |
 | `src/train/` | `train_odf.py`: FundusThick training (`--arch`, `--enc` token source, `--loss` heteroscedastic, biomarker heads); `train_dme_cls.py` |
 | `src/eval/` | out-of-fold evaluation: maps, CST, ci-DME, biomarkers, uncertainty, conformal intervals, referral, seeds |
-| `src/colour_transfer/` | exploratory transfer to colour photographs (red/green channel, crop-statistics control, Messidor-2 DME) |
+| `src/colour_transfer/` | exploratory transfer to colour photographs (red/green channel, crop-statistics control, Messidor-2 DME, OEFI with paired OCT, second preprocessing round); results in `results/colour_transfer/` |
 | `reproductions/` | evaluation of the three re-implemented published methods (DeepRT, Ebrahimi U-Net, Varadarajan classifier; they are trained with `src/train/train_odf.py --arch ...`) |
 | `paper/` | LaTeX source of Paper 1, figures and the figure scripts |
 | `results/` | summary tables written by the evaluation scripts (`METRICS_P1.md`, `ODF_SUMMARY*.md`, `UNCERT_SUMMARY.md`, ...) |
@@ -59,6 +59,7 @@ and `src/train/train_dme_cls.py` (classifier) and evaluated with `reproductions/
 - Duke DME dataset (Chiu et al., Biomed. Opt. Express 2015, doi:10.1364/BOE.6.001172): 110 B-scans with two graders
 - IDRiD (Porwal et al., Data 2018, doi:10.3390/data3030025): A. Segmentation (81 images) and B. Disease Grading
 - Messidor-2 (Decenciere et al., Image Anal. Stereol. 2014, doi:10.5566/ias.1155) with the adjudicated grades of Krause et al. (Ophthalmology 2018, doi:10.1016/j.ophtha.2018.01.034)
+- OEFI (Hughes-Cano et al., Comput. Biol. Med. 2024, doi:10.1016/j.compbiomed.2024.107979): colour photographs and OCT B-scans of the same eyes (exploratory colour test only)
 
 ## Data splits
 
