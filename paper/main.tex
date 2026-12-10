@@ -33,20 +33,20 @@
 \begin{frontmatter}
 \title{OCT-Supervised Thickness and Macular Edema Estimation from Infrared Fundus Images: A Public Benchmark with Validated Label-Free Targets}
 \author[a]{Sohaib Sulman\corref{cor1}}
-\ead{author-email-removed@example.org}
+\ead{i248068@isb.nu.edu.pk}
 \author[a]{Muhammad Atif Saeed}
-\ead{author-email-removed@example.org}
+\ead{atif.saeed@isb.nu.edu.pk}
 \author[b]{Akhtar Jamil}
-\ead{author-email-removed@example.org}
+\ead{akhtar.jamil@nu.edu.pk}
 \cortext[cor1]{Corresponding author.}
 \affiliation[a]{organization={Department of Data Science and Artificial Intelligence, National University of Computer and Emerging Sciences},city={Islamabad},country={Pakistan}}
 \affiliation[b]{organization={Department of Computer Science, National University of Computer and Emerging Sciences},city={Islamabad},country={Pakistan}}
 \begin{abstract}
-Every Spectralis optical coherence tomography (OCT) scan also records a registered near-infrared (IR) fundus image. We ask how much of the OCT thickness information this IR image carries, and provide a public, controlled benchmark for the question.
-On the public OLIVES dataset (87 patients, 759 visits with clinical thickness, patient-level five-fold evaluation), we re-implemented three published methods on identical folds and trained all thickness networks only on targets extracted automatically from the paired OCT.
+Diabetic macular edema (DME) is defined by retinal thickening on optical coherence tomography (OCT), but OCT is rarely available in screening. Every Spectralis OCT scan also records a registered near-infrared (IR) fundus image. We ask how much of the OCT thickness information this IR image carries, and we provide a public, controlled benchmark for the question.
+We used the public OLIVES dataset (87 patients, 759 visits with clinical thickness) with patient-level five-fold evaluation. All thickness networks were trained only on targets extracted automatically from the paired OCT. Three published methods were re-implemented on the same folds.
 The label-free OCT boundaries behind the targets matched a second human grader on the public Duke DME set (4.8 and 5.0\um\ against 4.9\um).
-Because the two source trials differ strongly in prevalence, we report centre-involving DME detection within trials: the ensemble reached a trial-stratified AUROC of 0.899 (pooled 0.938 with nested model selection). Ensembles, not architectures, determined accuracy: an equally sized seed ensemble of the strongest baseline was as accurate.
-A line-pooled B-scan loss gave read-outs of edema-related OCT biomarkers (AUROC 0.80--0.89), and an uncertainty calibrated within thickness bins covered 89.9\% of edematous eyes, against 79.8\% for Gaussian intervals. For OCT referral, however, this uncertainty was no better than the predicted thickness itself.
+The two source trials differ strongly in prevalence, so we report centre-involving DME detection within trials. Our model reached a trial-stratified AUROC of 0.899 (pooled 0.938 with nested model selection). Model averaging, not the architecture, determined accuracy. An average of the same number of seeds of the strongest baseline was as accurate.
+A line-pooled B-scan loss gave read-outs of edema-related OCT biomarkers (AUROC 0.80--0.89). An uncertainty calibrated within thickness bins covered 89.9\% of edematous eyes, against 79.8\% for Gaussian intervals. For OCT referral, however, this uncertainty was no better than the predicted thickness itself.
 \end{abstract}
 \begin{keyword}
 Diabetic macular edema \sep Retinal thickness \sep Infrared fundus \sep Cross-modal supervision \sep Benchmark \sep Uncertainty quantification
@@ -56,42 +56,42 @@ Diabetic macular edema \sep Retinal thickness \sep Infrared fundus \sep Cross-mo
 
 \section{Introduction}
 %=====================================================================
-Diabetic retinopathy (DR) affects about a third of people with diabetes, and diabetic macular edema (DME) is its main cause of vision loss~\cite{wong2016nrdp,teo2021}. DME is defined anatomically, as a thickening of the central retina measured by optical coherence tomography (OCT) and summarised as a central subfield thickness (CST) above a device-specific cut-off~\cite{virgili2015,varadarajan2020}.
-OCT is rarely available in community screening, which therefore grades DR and edema from two-dimensional fundus images~\cite{gulshan2016,ting2017}, and both graders and algorithms trained on such grades miss many OCT-confirmed cases~\cite{varadarajan2020,lam2024meta,schmidterfurth2018}.
+Diabetic retinopathy (DR) affects about a third of people with diabetes. Diabetic macular edema (DME) is its main cause of vision loss~\cite{wong2016nrdp,teo2021}. DME is defined anatomically as a thickening of the central retina. It is measured by optical coherence tomography (OCT) and summarised as a central subfield thickness (CST) above a device-specific cut-off~\cite{virgili2015,varadarajan2020}.
+OCT is rarely available in community screening. Screening therefore grades DR and edema from two-dimensional fundus images~\cite{gulshan2016,ting2017}. Both graders and algorithms trained on such grades miss many OCT-confirmed cases~\cite{varadarajan2020,lam2024meta,schmidterfurth2018}.
 
-Every Spectralis OCT acquisition also records a near-infrared (IR) scanning-laser image of the same eye, so clinics hold large archives of paired IR and OCT data. A network can learn from these pairs what the OCT would have shown and answer from the IR image alone. This shows how much thickness information the IR image carries and could help where an IR image exists without a usable OCT; whether it transfers to standalone scanning-laser cameras, whose images are not registered to an OCT, is not tested here.
-Earlier work predicted ci-DME labels or central thickness from colour photographs~\cite{arcadu2019,varadarajan2020,liu2022multicenter} and thickness maps from IR~\cite{holmberg2020,ebrahimi2026}, IR and colour~\cite{sun2023m2frt} or colour images~\cite{cheng2025gldrt}. These methods were developed on private cohorts, were never compared on the same patients, return no OCT biomarkers and do not indicate when a prediction should not be trusted.
+Every Spectralis OCT scan also records a near-infrared (IR) scanning-laser image of the same eye. Clinics therefore hold large archives of paired IR and OCT data. A network can learn from these pairs what the OCT would have shown. It can then answer from the IR image alone. This shows how much thickness information the IR image carries. It could also help where an IR image exists without a usable OCT. We do not test whether this transfers to standalone scanning-laser cameras, whose images are not registered to an OCT.
+Earlier work predicted ci-DME labels or central thickness from colour photographs~\cite{arcadu2019,varadarajan2020,liu2022multicenter}. Other work predicted thickness maps from IR~\cite{holmberg2020,ebrahimi2026}, from IR and colour~\cite{sun2023m2frt} or from colour images~\cite{cheng2025gldrt}. S\"ukei~\cite{sukei2024multimodal} predicted the CST from OLIVES fundus images after multi-modal pre-training, but gave no thickness map. Most of these methods were developed on private cohorts, and none were compared on the same patients. They return no OCT biomarkers and do not show when a prediction should not be trusted.
 
-This paper is primarily a benchmark study: its contribution is not a more accurate architecture, which it does not find, but a controlled test bed, biomarker read-outs and calibrated intervals. We call our IR network \modelname; it is the Ebrahimi U-Net~\cite{ebrahimi2026} with an uncertainty head, biomarker heads and, as an evaluated design option, frozen foundation-model tokens. The four contributions are:
+This paper is mainly a benchmark study. Its contribution is not a more accurate architecture, and it does not find one. It provides a controlled test bed, biomarker read-outs and calibrated intervals. We call our IR network \modelname. It is the Ebrahimi U-Net~\cite{ebrahimi2026} with an uncertainty head and biomarker heads. Frozen foundation-model tokens are tested as a design option. The contributions are:
 \begin{enumerate}
-\item a public benchmark: label-free OCT thickness targets for a corrected OLIVES index, validated against two human graders on Duke DME, and three published methods re-implemented on identical patient folds, with paired patient-level tests, nested model selection and within-trial analyses;
-\item a line-pooled loss that turns B-scan labels into per-B-scan read-outs of nine OCT biomarkers;
-\item a heteroscedastic uncertainty that is calibrated by thickness range with Mondrian conformal prediction;
-\item an evaluation of OCT referral by this uncertainty against simple baselines at a matched OCT burden, which shows that it adds no referral benefit over the predicted thickness.
+\item A public benchmark. We give label-free OCT thickness targets for a corrected OLIVES index and validate them against two human graders on Duke DME. Three published methods are re-implemented on the same patient folds. The evaluation uses paired patient-level tests, nested model selection and within-trial analyses.
+\item A line-pooled loss that turns B-scan labels into per-B-scan read-outs of nine OCT biomarkers.
+\item A heteroscedastic uncertainty that is calibrated by thickness range with Mondrian conformal prediction.
+\item A test of OCT referral by this uncertainty against simple baselines at a matched OCT burden. It shows that the uncertainty adds no referral benefit over the predicted thickness.
 \end{enumerate}
-The foundation-model tokens did not add accuracy and are reported as an ablation; a transfer of the network to colour-photograph grading is reported as an exploratory analysis.
+The foundation-model tokens did not add accuracy and are reported as an ablation. A transfer of the network to colour photographs is reported as an exploratory analysis.
 
 %=====================================================================
 \section{Related Work}\label{sec:rw}
 %=====================================================================
-\textbf{Fundus-based DME detection.} Deep networks detect referable DR from colour photographs at specialist level~\cite{gulshan2016,ting2017}. For edema, Varadarajan~\cite{varadarajan2020} trained an Inception-v3 classifier on photographs labelled from OCT (ci-DME AUROC 0.89), a multicentre study confirmed its transfer~\cite{liu2022multicenter}, and a meta-analysis still found a gap to OCT and a drop under external validation~\cite{lam2024meta}. A single label also hides where and how much the retina is thickened.
+Deep networks detect referable DR from colour photographs at specialist level~\cite{gulshan2016,ting2017}. For edema, Varadarajan~\cite{varadarajan2020} trained an Inception-v3 classifier on photographs labelled from OCT. It reached a ci-DME AUROC of 0.89. A multicentre study confirmed its transfer~\cite{liu2022multicenter}. A meta-analysis still found a gap to OCT and a drop under external validation~\cite{lam2024meta}. A single label also hides where the retina is thickened and by how much.
 
-\textbf{Thickness from fundus images.} Arcadu~\cite{arcadu2019} predicted the OCT central subfield and foveal thickness from about 18,000 colour photographs of two DME trials, with an AUC of 0.97 for a central subfield thickness above 250\um, but without a thickness map. DeepRT~\cite{holmberg2020} regressed thickness from IR images as a self-supervised task, Sun~\cite{sun2023m2frt} combined IR and colour photographs, Cheng~\cite{cheng2025gldrt} used a conditional diffusion model on colour photographs, and Ebrahimi~\cite{ebrahimi2026} used an EfficientNet-B0 U-Net with CBAM attention~\cite{woo2018cbam} on IR images (map error 30.4\um, ci-DME AUROC 0.869, 531 private eyes). None predicts OCT biomarkers or its own reliability.
+Several methods predict thickness itself. Arcadu~\cite{arcadu2019} predicted the OCT central subfield and foveal thickness from about 18,000 colour photographs of two DME trials. It reached an AUC of 0.97 for a central subfield thickness above 250\um, but it gave no thickness map. DeepRT~\cite{holmberg2020} regressed thickness from IR images as a self-supervised task. Sun~\cite{sun2023m2frt} combined IR and colour photographs. Cheng~\cite{cheng2025gldrt} used a conditional diffusion model on colour photographs. Ebrahimi~\cite{ebrahimi2026} used an EfficientNet-B0 U-Net with CBAM attention~\cite{woo2018cbam} on IR images. It reported a map error of 30.4\um\ and a ci-DME AUROC of 0.869 on 531 private eyes. S\"ukei~\cite{sukei2024multimodal} pre-trained fundus and OCT encoders contrastively and fine-tuned them on OLIVES. From the fundus image the CST reached an $R^2$ of 0.286 on a hold-out set, and from the OCT volume 0.864. None of these methods predicts OCT biomarkers or its own reliability.
 
-\textbf{Foundation models and uncertainty.} RETFound~\cite{zhou2023retfound}, RETFound-Green~\cite{engelmann2025green}, OCTCube~\cite{liu2024octcube} and general encoders such as DINOv2~\cite{oquab2024dinov2,zhou2025generalist} are usually fine-tuned for classification; we test whether their frozen tokens help a dense regression U-Net~\cite{ronneberger2015unet}. Heteroscedastic likelihoods~\cite{kendall2017} and deep ensembles~\cite{lakshminarayanan2017} estimate aleatoric and epistemic uncertainty, conformal prediction turns scores into intervals with coverage guarantees~\cite{angelopoulos2023,lei2018}, and referral of uncertain cases improves the accuracy of the retained ones~\cite{leibig2017}. In a fundus-to-OCT system a referred eye simply receives the OCT, yet no such method has been evaluated in this way.
+Foundation models such as RETFound~\cite{zhou2023retfound}, RETFound-Green~\cite{engelmann2025green} and OCTCube~\cite{liu2024octcube}, and general encoders such as DINOv2~\cite{oquab2024dinov2,zhou2025generalist}, are usually fine-tuned for classification. We test whether their frozen tokens help a dense regression U-Net~\cite{ronneberger2015unet}. Heteroscedastic likelihoods~\cite{kendall2017} estimate aleatoric uncertainty. Averages of independently trained networks~\cite{lakshminarayanan2017} estimate epistemic uncertainty. Conformal prediction turns such scores into intervals with coverage guarantees~\cite{angelopoulos2023,lei2018}. Referral of uncertain cases improves the accuracy of the cases that are kept~\cite{leibig2017}. In a fundus-to-OCT system a referred eye simply receives the OCT. No such method has yet been evaluated in this way.
 
 %=====================================================================
 \section{Materials and Methods}\label{sec:mm}
 %=====================================================================
-\textbf{Overview.} \modelname\ learns from paired IR images and OCT volumes and, at test time, needs only the IR image. The four contributions map onto the subsections below: the label-free targets and the benchmark protocol (Sections~\ref{sec:data}, \ref{sec:targets} and \ref{sec:protocol}), the line-pooled biomarker loss (Section~\ref{sec:loss}), the calibrated uncertainty (Section~\ref{sec:ens}) and the referral evaluation (Section~\ref{sec:refm}). The token fusion (Section~\ref{sec:net}) is an evaluated design option, and the colour transfer (Section~\ref{sec:transm}) is exploratory.
+\modelname\ learns from paired IR images and OCT volumes. At test time it needs only the IR image. Each contribution has its own subsection. The label-free targets and the benchmark protocol are described in Sections~\ref{sec:data}, \ref{sec:targets} and \ref{sec:protocol}. The line-pooled biomarker loss is in Section~\ref{sec:loss}, the calibrated uncertainty in Section~\ref{sec:ens} and the referral test in Section~\ref{sec:refm}. The token fusion (Section~\ref{sec:net}) is a tested design option. The colour transfer (Section~\ref{sec:transm}) is exploratory.
 
 \subsection{Data}\label{sec:data}
-OLIVES~\cite{prabhushankar2022olives} contains Spectralis OCT volumes (49 B-scans, $6\times6$\,mm) and the paired IR image of patients from two clinical trials, Prime and TREX-DME (Table~\ref{tab:data}, Fig.~\ref{fig:data}). Three errors of the public index were corrected before any experiment: duplicated Prime records were merged, 703 TREX-DME visits that a file-name pattern had dropped were restored, and an IR image stored as one B-scan of each TREX-DME volume was removed. The cleaned index has 3,038 eye-visits of 87 patients. Clinical CST from the trial sheets exists for 759 visits, 89 of them ci-DME ($\text{CST}\ge300\um$; 11.7\%, 53 patients), and B-scan labels of the nine biomarkers with a prevalence of at least 3\% exist for 185 volumes. The trials differ strongly: Prime has 653 labelled visits of 40 patients with 21 ci-DME visits (3.2\%), TREX-DME 106 visits of 47 patients with 68 (64\%).
-Five folds split patients, not visits. For test fold $k$, fold $k{+}1$ validates and the remaining three train, so every visit is predicted out of fold exactly once and all visits and both eyes of a patient stay in one fold.
+OLIVES~\cite{prabhushankar2022olives} contains Spectralis OCT volumes (49 B-scans, $6\times6$\,mm) and the paired IR images. The patients come from two clinical trials, Prime and TREX-DME (Table~\ref{tab:data}, Fig.~\ref{fig:data}). We corrected three errors of the public index before any experiment. Duplicated Prime records were merged. 703 TREX-DME visits that a file-name pattern had dropped were restored. An IR image stored as one B-scan of each TREX-DME volume was removed. The cleaned index has 3,038 eye-visits of 87 patients. Clinical CST from the trial sheets exists for 759 visits. 89 of them are ci-DME ($\text{CST}\ge300\um$; 11.7\%, 53 patients). B-scan labels exist for 185 volumes, for the nine biomarkers with a prevalence of at least 3\%. The two trials differ strongly. Prime has 653 labelled visits of 40 patients with 21 ci-DME visits (3.2\%). TREX-DME has 106 visits of 47 patients with 68 ci-DME visits (64\%).
+The five folds split patients, not visits. For test fold $k$, fold $k{+}1$ is used for validation and the other three for training. Every visit is therefore predicted out of fold exactly once. All visits and both eyes of a patient stay in one fold.
 
 \begin{table}[!t]
 \centering
-\caption{Data and its use (patient-level splits). Clinical labels do not train the thickness networks; only \hybrid\ uses them, inside the training folds.}
+\caption{Data and its use (patient-level splits). Clinical labels do not train the thickness networks. Only \hybrid\ uses them, inside the training folds.}
 \label{tab:data}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}r>{\raggedright\arraybackslash}p{3.8cm}}
@@ -108,216 +108,180 @@ B-scan biomarker labels (OLIVES graders) & 185 vol. & biomarker training and eva
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth]{figs/fig_p1_data.pdf}
-\caption{OLIVES visits without and with ci-DME. The IR image is the only model input; the B-scan and the OCT-derived thickness map are used for training only.}
+\caption{OLIVES visits without and with ci-DME. The IR image is the only model input. The B-scan and the OCT-derived thickness map are used for training only.}
 \label{fig:data}
 \end{figure}
 
 \begin{figure*}[!tb]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_paper1_arch.pdf}
-\caption{\modelname. OCT supervision (top) is used in training only; at test time the IR image is the only input. The base network is that of Ebrahimi~\cite{ebrahimi2026}; three heads output the thickness map, its uncertainty and nine biomarker probabilities. Frozen foundation-model tokens fused at 1/16 scale are an evaluated option that did not improve accuracy (Section~\ref{sec:abl}). \new: added in this work. The images show one example visit; the map error printed under the predicted map (18\um) refers to this visit only, the mean over all test visits is 34.8\um\ (Table~\ref{tab:ext1}).}
+\caption{\modelname. OCT supervision (top) is used in training only. At test time the IR image is the only input. The base network is that of Ebrahimi~\cite{ebrahimi2026}. Three heads output the thickness map, its uncertainty and nine biomarker probabilities. Frozen foundation-model tokens fused at 1/16 scale are a tested option that did not improve accuracy (Section~\ref{sec:abl}). \new: added in this work. The images show one example visit. The map error under the predicted map (18\um) refers to this visit only. The mean over all test visits is 34.8\um\ (Table~\ref{tab:ext1}).}
 \label{fig:arch}
 \end{figure*}
 
 \subsection{OCT-Derived Thickness Targets}\label{sec:targets}
-OLIVES provides no thickness maps, so a target is extracted from every volume without any label. In each B-scan ($496\times504$ pixels) the image is smoothed with an anisotropic Gaussian, and for every A-scan the inner limiting membrane (ILM) is the first depth at which the intensity rises above the vitreous noise level (the median of the top rows plus 30\% of the dynamic range) and stays high for 12 pixels; the persistence test skips the thin posterior hyaloid membranes that are frequent in edematous eyes. The retinal pigment epithelium is found as the deepest strong ridge of the second vertical derivative below the ILM, computed on an image smoothed more strongly along the B-scan so that hyper-reflective dots and choroidal texture are suppressed, and Bruch's membrane (BM) is placed four pixels below it, as in the Spectralis definition of retinal thickness (ILM to BM). Both boundaries are cleaned along the B-scan with a running median, and outlier columns are interpolated. The thickness is $(\text{BM}-\text{ILM})\times3.87\um$ per pixel, averaged 4:1 along the B-scan to a $49\times126$ map, and transported to a $56\times56$ grid on the $224\times224$ IR image inside the Spectralis cube box, with a mask $\Omega$ of valid cells.
-The central 1\,mm of this target agrees with the clinical CST, which is the device's own segmentation, at $r=0.824$ (ci-DME AUROC 0.981); this agreement validates the extraction and sets an approximate ceiling for any fundus model trained on these targets.
+OLIVES provides no thickness maps. We therefore extract a target from every volume without any label. Each B-scan ($496\times504$ pixels) is smoothed with an anisotropic Gaussian. For every A-scan, the inner limiting membrane (ILM) is the first depth where the intensity rises above the vitreous noise level and stays high for 12 pixels. The noise level is the median of the top rows plus 30\% of the dynamic range. The persistence test skips the thin posterior hyaloid membranes that are frequent in edematous eyes. The retinal pigment epithelium is the deepest strong ridge of the second vertical derivative below the ILM. This derivative is computed on an image that is smoothed more strongly along the B-scan, so that hyper-reflective dots and choroidal texture are suppressed. Bruch's membrane (BM) is placed four pixels below it. This follows the Spectralis definition of retinal thickness from ILM to BM. Both boundaries are cleaned along the B-scan with a running median, and outlier columns are interpolated. The thickness is $(\text{BM}-\text{ILM})\times3.87\um$ per pixel. It is averaged 4:1 along the B-scan to a $49\times126$ map. This map is then moved to a $56\times56$ grid on the $224\times224$ IR image, inside the Spectralis cube box, with a mask $\Omega$ of valid cells.
+The central 1\,mm of this target agrees with the clinical CST at $r=0.824$ (ci-DME AUROC 0.981). The clinical CST comes from the device's own segmentation. This agreement validates the extraction. It also sets an approximate ceiling for any fundus model trained on these targets.
 
-\textbf{Validation and refinement on Duke DME.} OLIVES has no manual boundaries, so the extractor was scored on the Duke DME set~\cite{chiu2015kernel} (110 B-scans of 10 patients, ILM and BM drawn by two graders; pixel spacing 3.87\um\ in depth). A graph-search refinement then looks for the minimum-cost path of the vertical intensity gradient inside a band around the rule-based boundary, with at most two pixels of vertical movement per column, a sub-pixel parabolic peak and a five-column median. Smoothing, band width, a second pass and a constant offset were chosen separately for ILM and BM by leave-one-subject-out selection: for each patient, the setting with the lowest error on the other nine was applied once to the held-out patient. The selection was the same in all ten folds (band 10, sub-pixel peak and median on, no second pass). The main results (Tables~\ref{tab:main}--\ref{tab:ref}, Section~\ref{sec:transfer}) use the original extractor (v1); v2 adds the graph search with a fixed band, and v3 the leave-one-subject-out setting. The refinement was developed after the main experiments: all baselines, the fifteen-network ensembles and the stacked model had already been trained and tested on v1, and only the two architectures needed for the pre-specified adoption rule (\ftbase\ and Ebrahimi, three seeds each) were retrained on v2 and v3 with the same folds and seeds. The main tables therefore stay on v1, where every method was trained on the same targets, and the v2 and v3 results are reported in Section~\ref{sec:seg}; no main conclusion changes with the target version.
+\subsubsection{Validation and Refinement on Duke DME}
+OLIVES has no manual boundaries. We therefore scored the extractor on the Duke DME set~\cite{chiu2015kernel}. It has 110 B-scans of 10 patients, with ILM and BM drawn by two graders and a depth spacing of 3.87\um. We then added a graph-search refinement. It finds the minimum-cost path of the vertical intensity gradient in a band around the rule-based boundary. The path moves at most two pixels per column. A sub-pixel parabolic peak and a five-column median follow. Smoothing, band width, a second pass and a constant offset were chosen separately for ILM and BM by leave-one-subject-out selection. For each patient, the setting with the lowest error on the other nine was applied once to the held-out patient. The selection was the same in all ten folds: band 10, sub-pixel peak and median on, and no second pass.
+The main results (Tables~\ref{tab:main}--\ref{tab:ref}, Section~\ref{sec:transfer}) use the original extractor (v1). Version v2 adds the graph search with a fixed band, and v3 uses the leave-one-subject-out setting. The refinement was developed after the main experiments. All baselines, the fifteen-network models and the stacked model had already been trained and tested on v1. Only the two architectures needed for the pre-specified adoption rule were retrained on v2 and v3. These were \ftbase\ and Ebrahimi, with three seeds each and the same folds and seeds. The main tables therefore stay on v1, where every method was trained on the same targets. The v2 and v3 results are given in Section~\ref{sec:seg}. No main conclusion changes with the target version.
 
-\textbf{En-face thickened region.} From the out-of-fold maps of the fundus network, each cell receives $p=1-\Phi\big((300-\mu)/\sigma\big)$, the probability that the thickness exceeds 300\um, and is compared with the OCT-derived target thresholded at 300\um. The predicted CST is read in the central 1\,mm disc of the OCT cube (the Spectralis fixation point) and calibrated linearly on the validation fold, $\widehat{\text{CST}}=a\,\overline{\mu}_D+b$; ci-DME is predicted for $\widehat{\text{CST}}\ge300\um$.
+\subsubsection{Read-Outs}
+For the en-face thickened region, each cell of the out-of-fold map receives $p=1-\Phi\big((300-\mu)/\sigma\big)$. This is the probability that the thickness is above 300\um. It is compared with the OCT-derived target thresholded at 300\um. The predicted CST is read in the central 1\,mm disc of the OCT cube, which is the Spectralis fixation point. It is calibrated linearly on the validation fold, $\widehat{\text{CST}}=a\,\overline{\mu}_D+b$. ci-DME is predicted when $\widehat{\text{CST}}\ge300\um$.
 
 \subsection{Network and Foundation-Model Token Fusion}\label{sec:net}
-
-\modelname\ extends the U-Net of Ebrahimi~\cite{ebrahimi2026} (Fig.~\ref{fig:arch}): an ImageNet-initialised EfficientNet-B0 encoder~\cite{tan2019efficientnet} with five stages ($112\to7$ pixels), CBAM channel and spatial attention~\cite{woo2018cbam} on the three shallower skip connections, and a four-block decoder that upsamples from $7\times7$ to $56\times56$.
-A convolutional encoder trained on 87 patients sees only local texture, whereas foundation models trained on millions of images encode global retinal context. To test whether this context helps, \modelname\ can add the patch tokens of a frozen vision transformer $\phi$, which form a $14\times14$ grid that matches the stride-16 level of the decoder. Each token is normalised and projected,
+\modelname\ extends the U-Net of Ebrahimi~\cite{ebrahimi2026} (Fig.~\ref{fig:arch}). The encoder is an ImageNet-initialised EfficientNet-B0~\cite{tan2019efficientnet} with five stages ($112\to7$ pixels). CBAM channel and spatial attention~\cite{woo2018cbam} is applied on the three shallower skip connections. A four-block decoder upsamples from $7\times7$ to $56\times56$.
+A convolutional encoder trained on 87 patients sees only local texture. Foundation models trained on millions of images encode global retinal context. To test whether this context helps, \modelname\ can add the patch tokens of a frozen vision transformer $\phi$. They form a $14\times14$ grid that matches the stride-16 level of the decoder. Each token is normalised and projected,
 \begin{equation}
-t_{ij}=W\,\mathrm{LN}\big(\phi(x)_{ij}\big),\qquad W\in\mathbb{R}^{128\times D},
+t_{ij}=W\,\mathrm{LN}\big(\phi(x)_{ij}\big),\qquad W\in\mathbb{R}^{128\times D}.
 \end{equation}
-and the $14\times14\times128$ token map is concatenated with the stride-16 skip feature and the decoder feature in the second decoder block, directly after the first upsampling. Keeping $\phi$ frozen and caching its tokens limits the number of trainable parameters, which matters for a small cohort, and keeps the training cost equal to that of the base U-Net.
-Three token sources were compared: the IR branch of OCTCube~\cite{liu2024octcube}, either as published or after contrastive alignment with OCT; RETFound-Green~\cite{engelmann2025green}; and DINOv2-L~\cite{oquab2024dinov2}. For the aligned variant, the last blocks of the OCTCube IR encoder were fine-tuned on the training folds of each split with a sigmoid (SigLIP-type) contrastive loss that pulls the embedding of an IR image towards that of its own OCT volume and away from those of other visits, so that the tokens of fold $k$ come from an encoder that never saw its patients. Three $1\times1$ convolutions finally return the mean thickness $\mu$, the log-variance $s=\log\sigma^2$ and nine biomarker logit maps $z$.
+The $14\times14\times128$ token map is concatenated with the stride-16 skip feature and the decoder feature in the second decoder block, directly after the first upsampling. $\phi$ is kept frozen and its tokens are cached. This limits the number of trainable parameters, which matters for a small cohort. It also keeps the training cost equal to that of the base U-Net.
+We compared three token sources. The first is the IR branch of OCTCube~\cite{liu2024octcube}, either as published or after contrastive alignment with OCT. The second is RETFound-Green~\cite{engelmann2025green} and the third is DINOv2-L~\cite{oquab2024dinov2}. For the aligned variant, the last blocks of the OCTCube IR encoder were fine-tuned on the training folds of each split. We used a sigmoid (SigLIP-type) contrastive loss. It pulls the embedding of an IR image towards that of its own OCT volume and away from those of other visits. The tokens of fold $k$ therefore come from an encoder that never saw its patients. Three $1\times1$ convolutions finally return the mean thickness $\mu$, the log-variance $s=\log\sigma^2$ and nine biomarker logit maps $z$.
 
 \subsection{Training Objectives}\label{sec:loss}
-With thickness normalised as $(\tau-280)/60$ (fixed constants of the order of the target statistics, mean 326 and SD 66\um, set before training and not tuned), the map is trained with a heteroscedastic Gaussian negative log-likelihood~\cite{kendall2017} and a structural term, weighted 0.4 and 0.6 as in the baseline's MSE/SSIM loss~\cite{ebrahimi2026},
+Thickness is normalised as $(\tau-280)/60$. These constants are close to the target statistics (mean 326 and SD 66\um). They were set before training and not tuned. The map is trained with a heteroscedastic Gaussian negative log-likelihood~\cite{kendall2017} and a structural term. The weights 0.4 and 0.6 follow the MSE/SSIM loss of the baseline~\cite{ebrahimi2026},
 \begin{equation}
 \mathcal{L}_{\text{th}}=0.4\,\frac{1}{|\Omega|}\sum_{p\in\Omega}\Big[\tfrac12 e^{-s_p}(\mu_p-\tau_p)^2+\tfrac12 s_p\Big]+0.6\,\big(1-\mathrm{SSIM}(\mu,\tau)\big).
 \end{equation}
-The first term lets the network lower the cost of a residual where it raises $s_p$, at the price of the penalty $\tfrac12 s_p$, so $\sigma_p$ learns the expected error of each cell (aleatoric uncertainty) without any extra label.
-Biomarker labels refer to whole B-scans, whereas the network predicts a map. A B-scan is one horizontal line $\ell_b$ of the fundus grid, so the logit map of biomarker $c$ is pooled along that line with a log-mean-exp, a smooth maximum that is high when the finding is present anywhere on the line but still passes gradient to every cell, before the binary cross-entropy is applied,
+The first term lets the network lower the cost of a residual by raising $s_p$. The price is the penalty $\tfrac12 s_p$. In this way $\sigma_p$ learns the expected error of each cell without any extra label. This is the aleatoric uncertainty.
+Biomarker labels refer to whole B-scans, but the network predicts a map. A B-scan is one horizontal line $\ell_b$ of the fundus grid. The logit map of biomarker $c$ is therefore pooled along that line with a log-mean-exp. This is a smooth maximum. It is high when the finding is present anywhere on the line, and it still passes gradient to every cell. The binary cross-entropy is then applied,
 \begin{equation}
 \begin{gathered}
 \hat{y}^{(c)}_b=\sigma\Big(\log\textstyle\sum_{p\in\ell_b}e^{z^{(c)}_p}-\log|\ell_b|\Big),\\
 \mathcal{L}_{\text{bm}}=\textstyle\sum_{b,c}\mathrm{BCE}\big(\hat{y}^{(c)}_b,y^{(c)}_b\big).
 \end{gathered}
 \end{equation}
-The network thus learns where on each line a finding lies from line-level labels only. The total loss is $\mathcal{L}=\mathcal{L}_{\text{th}}+0.5\,\mathcal{L}_{\text{bm}}$; the weight 0.5 was fixed before training and not tuned. Training uses AdamW (learning rate $3\times10^{-4}$, batch 32, up to 60 epochs, early stopping with patience 10 on the validation map error).
+The network thus learns where on each line a finding lies from line-level labels only. The total loss is $\mathcal{L}=\mathcal{L}_{\text{th}}+0.5\,\mathcal{L}_{\text{bm}}$. The weight 0.5 was fixed before training and not tuned. Training uses AdamW with a learning rate of $3\times10^{-4}$ and a batch size of 32. It runs for up to 60 epochs, with early stopping after 10 epochs without improvement of the validation map error.
 
-\subsection{Ensemble, Stacking and Uncertainty}\label{sec:ens}
-\textbf{Model names.} \ftbase\ is the base U-Net with the heteroscedastic and biomarker heads and no tokens; \ftoct\ adds the OCT-aligned OCTCube tokens; \ftmulti\ concatenates the tokens of all three sources in one network and is the single network adopted by the validation rule. \modelname\ without a suffix denotes the fifteen-network ensemble. The ensemble averages the calibrated CST of fifteen networks, the base U-Net and the four token variants, each with three seeds; the base members have no variance head ($\sigma_m=0$). \hybrid\ stacks a ridge regressor (CST) and a logistic model (ci-DME) on the global IR embedding, the ensemble CST and the map features of the token members (ring means, central $\sigma$, volume biomarker probabilities), fitted with patient-grouped cross-validation inside the training folds so that its predictions are also out of fold.
-With member CSTs $c_m$ and central standard deviations $\sigma_m$ over all $M=15$ members, the uncertainty adds the aleatoric and epistemic variances~\cite{lakshminarayanan2017},
+\subsection{Model Averaging, Stacking and Uncertainty}\label{sec:ens}
+\ftbase\ is the base U-Net with the heteroscedastic and biomarker heads and no tokens. \ftoct\ adds the OCT-aligned OCTCube tokens. \ftmulti\ concatenates the tokens of all three sources in one network. It is the single network adopted by the validation rule. \modelname\ without a suffix is the average of fifteen networks. It averages the calibrated CST of the base U-Net and the four token variants, each with three seeds. The base networks have no variance head ($\sigma_m=0$). \hybrid\ stacks a ridge regressor for the CST and a logistic model for ci-DME. Their inputs are the global IR embedding, the averaged CST and the map features of the token networks. These features are ring means, the central $\sigma$ and volume biomarker probabilities. \hybrid\ is fitted with patient-grouped cross-validation inside the training folds, so its predictions are also out of fold.
+Let $c_m$ be the CST and $\sigma_m$ the central standard deviation of network $m$, over all $M=15$ networks. The uncertainty adds the aleatoric and the epistemic variance~\cite{lakshminarayanan2017},
 \begin{equation}\label{eq:u}
-U=\sqrt{\tfrac1M\textstyle\sum_{m}\sigma_m^2+\mathrm{Var}_m(c_m)},
+U=\sqrt{\tfrac1M\textstyle\sum_{m}\sigma_m^2+\mathrm{Var}_m(c_m)}.
 \end{equation}
-where the three base members contribute $\sigma_m=0$, so the aleatoric term is the mean over the twelve token members scaled by $12/15$, while the epistemic term uses all fifteen. $U$ defines the interval $\widehat{\text{CST}}\pm q\,U$. The Gaussian choice $q=1.96$ is valid only if $U$ is correctly scaled. Split conformal prediction~\cite{lei2018,angelopoulos2023} removes this assumption: for the visits of test fold $k$, $q$ is the 95\% quantile of the normalised residuals $|y-\widehat{\text{CST}}|/U$ of the labelled visits in the other four folds. These residuals are out-of-fold: each comes from the models that did not see that visit's patient, never from a model's own training data. Because fundus models under-estimate thick retinas, a single $q$ under-covers thick eyes. The Mondrian version therefore fits $q$ separately within three bins of the \emph{predicted} CST (below 280, 280--320 and above 320\um; 534, 138 and 87 visits), which are known at test time, so that each thickness range receives its own calibration.
+The three base networks contribute $\sigma_m=0$. The aleatoric term is therefore the mean over the twelve token networks scaled by $12/15$. The epistemic term uses all fifteen. $U$ defines the interval $\widehat{\text{CST}}\pm q\,U$. The Gaussian choice $q=1.96$ is valid only if $U$ is correctly scaled. Split conformal prediction~\cite{lei2018,angelopoulos2023} removes this assumption. For the visits of test fold $k$, $q$ is the 95\% quantile of the normalised residuals $|y-\widehat{\text{CST}}|/U$ of the labelled visits in the other four folds. These residuals are out of fold. Each comes from models that did not see the patient of that visit. Fundus models under-estimate thick retinas, so a single $q$ under-covers thick eyes. The Mondrian version therefore fits $q$ separately in three bins of the \emph{predicted} CST: below 280, 280--320 and above 320\um\ (534, 138 and 87 visits). These bins are known at test time. Each thickness range therefore gets its own calibration.
 
 \subsection{OCT Referral}\label{sec:refm}
-Each visit is either decided by the model or referred to OCT. Visits are ranked by $U$ and the least certain fraction is referred. As baselines, visits are ranked by the predicted CST (thickest first) or by the closeness of the predicted CST to 300\um. Referred eyes count as correctly classified, because the OCT decides them; the system sensitivity is the share of ci-DME eyes that are referred or detected among the kept visits. Since kept visits that the model calls positive are also sent to OCT, policies are compared at the same total OCT burden, the share of referred visits plus kept visits predicted positive, rather than at the same referral rate.
+Each visit is either decided by the model or referred to OCT. Visits are ranked by $U$, and the least certain share is referred. As baselines, visits are ranked by the predicted CST (thickest first) or by how close the predicted CST is to 300\um. Referred eyes count as correctly classified, because the OCT decides them. The system sensitivity is the share of ci-DME eyes that are referred or detected among the kept visits. Kept visits that the model calls positive are also sent to OCT. We therefore compare policies at the same total OCT burden and not at the same referral rate. The total burden is the share of referred visits plus kept visits predicted positive.
 
 \subsection{Exploratory Transfer to Colour Fundus Images}\label{sec:transm}
-To test whether OCT-derived learning helps on a different modality, the five fold models of \ftbase\ (heteroscedastic and line-pooled heads, no tokens) are applied to colour photographs made IR-like: the central 30 of the 45 degrees around the image centre (the macular region), one colour channel, and an intensity normalisation to the mean and standard deviation of the OLIVES IR images. The channel (green, red or luminance) was chosen by the AUROC of the predicted CST for macular edema on the 413 IDRiD training images~\cite{porwal2018idrid} and tested once on the 103 IDRiD test images; the same red-channel read-out was then applied unchanged to the 1,744 gradable images of Messidor-2~\cite{decenciere2014messidor}, with the adjudicated referable-DME labels of Krause~\cite{krause2018grader} (hard exudates within one disc diameter of the fovea; 151 positive), nothing being fitted on Messidor-2. Eight features per image (predicted CST, mean, 95th percentile and inner-ring thickness, central $\sigma$, DRT/ME and IRF probability, and the spread of the CST over the folds) are added to a lesion-evidence grading model.
+We tested whether OCT-derived learning helps on another modality. The five fold models of \ftbase\ were applied to colour photographs made IR-like. \ftbase\ has the heteroscedastic and line-pooled heads and no tokens. We kept the central 30 of the 45 degrees around the image centre, which is the macular region. We used one colour channel and normalised its intensity to the mean and standard deviation of the OLIVES IR images. The channel (green, red or luminance) was chosen on the 413 IDRiD training images~\cite{porwal2018idrid}. The criterion was the AUROC of the predicted CST for macular edema. The choice was tested once on the 103 IDRiD test images. The same red-channel read-out was then applied unchanged to the 1,744 gradable images of Messidor-2~\cite{decenciere2014messidor}. We used the adjudicated referable-DME labels of Krause~\cite{krause2018grader}, which mean hard exudates within one disc diameter of the fovea (151 positive). Nothing was fitted on Messidor-2. The only public set we found with colour photographs and OCT of the same eyes is OEFI~\cite{hughescano2024oefi}. Its 414 eyes of 217 patients with both images (51 with DME) were the pre-specified primary OEFI test, with a patient-level bootstrap. A logistic model on eight features was also fitted on the IDRiD training images. The features are the predicted CST, the mean, 95th percentile and inner-ring thickness, the central $\sigma$, the DRT/ME and IRF probabilities and the spread of the CST over the folds. In a second pre-registered round we tested a crop centred on the detected fovea and histogram matching to the OLIVES IR images. The variant was again chosen on the IDRiD training images and tested once on the three sets.
 
 \subsection{Evaluation Protocol}\label{sec:protocol}
-All model choices (CST read-out, token source, members, seeds, frozen or LoRA encoder, multi-layer tokens, uncertainty definition) followed rules written before the test folds were read. Because every patient is in some validation fold, the member-set and single-model choices were also repeated in a nested way, ranking the candidates for test fold $k$ only on validation folds without its patients. Three published methods were re-implemented on the same folds: DeepRT~\cite{holmberg2020} (architecture and optimiser settings of the public code, $256\times256$, trained on our targets with our augmentation and the same epoch budget and early stopping as all models; no further tuning), the Varadarajan classifier~\cite{varadarajan2020} (Inception-v3 with ci-DME and fluid labels; it needs clinical labels and was therefore trained on the 759 labelled visits, whereas the thickness networks use all 3,038 visits with an OCT target) and the Ebrahimi U-Net~\cite{ebrahimi2026} (MSE and SSIM), also as a fifteen-seed ensemble.
-We report the CST correlation and error, the ci-DME AUROC and AUPRC, agreement by ICC(2,1)~\cite{shrout1979}, Lin's concordance~\cite{lin1989ccc} and Bland--Altman limits~\cite{blandaltman1986}, decision curves~\cite{vickers2006}, interval coverage and the interval (Winkler) score, and the area under the risk--coverage curve (AURC). Differences use a paired patient-cluster bootstrap (1000 resamples for intervals, 2000 for $p$-values), which, unlike the DeLong test~\cite{delong1988}, respects the repeated visits of each patient. $P$-values are not adjusted for multiplicity and the comparisons are exploratory; where stated, a Holm correction is applied within the family of comparisons of one table.
+All model choices followed rules written before the test folds were read. These choices were the CST read-out, token source, networks, seeds, frozen or LoRA encoder, multi-layer tokens and the uncertainty definition. Every patient is in some validation fold. We therefore also repeated the choice of the network set and of the single model in a nested way. The candidates for test fold $k$ were ranked only on validation folds without its patients.
+Three published methods were re-implemented on the same folds. DeepRT~\cite{holmberg2020} used the architecture and optimiser settings of its public code and a $256\times256$ input. It was trained on our targets with our augmentation and with the same epoch budget and early stopping as all models, without further tuning. The Varadarajan classifier~\cite{varadarajan2020} is an Inception-v3 with ci-DME and fluid labels. It needs clinical labels and was therefore trained on the 759 labelled visits. The thickness networks use all 3,038 visits with an OCT target. The Ebrahimi U-Net~\cite{ebrahimi2026} was trained with MSE and SSIM, both as a single network and as an average of fifteen seeds.
+We report the CST correlation and error and the ci-DME AUROC and AUPRC. Agreement is measured by ICC(2,1)~\cite{shrout1979}, Lin's concordance~\cite{lin1989ccc} and Bland--Altman limits~\cite{blandaltman1986}. We also report decision curves~\cite{vickers2006}, interval coverage, the interval (Winkler) score and the area under the risk--coverage curve (AURC). Differences are tested with a paired patient-cluster bootstrap. It uses 1000 resamples for intervals and 2000 for $p$-values. Unlike the DeLong test~\cite{delong1988}, it respects the repeated visits of each patient. $P$-values are not adjusted for multiplicity, and the comparisons are exploratory. Where stated, a Holm correction is applied within the comparisons of one table.
 
 %=====================================================================
 \section{Results}\label{sec:res}
 %=====================================================================
 \subsection{Comparison with Published Methods}\label{sec:cmp}
-Table~\ref{tab:lit} lists published methods as reported by their authors; cohorts, devices and modalities differ, so the rows give orientation only. \modelname\ is the only method that returns a map, its uncertainty, the CST, the DME decision and OCT biomarkers, and the only one evaluated on public data. Its map error (34.8\um) is higher than the 30.4\um\ reported by Ebrahimi on a private cohort; on identical OLIVES folds the two architectures are equivalent (Table~\ref{tab:main}).
+Table~\ref{tab:lit} lists published methods as reported by their authors. Their cohorts, devices and image types differ, so the rows only give a rough orientation. \modelname\ is the only method that returns a map, its uncertainty, the CST, the DME decision and OCT biomarkers. Only S\"ukei~\cite{sukei2024multimodal} also used public data. It reported a CST $R^2$ of 0.286 on an OLIVES hold-out set. The out-of-fold $R^2$ of \modelname\ was 0.574 (0.430 to 0.671). The splits differ, so this is only a rough comparison. Its map error of 34.8\um\ is higher than the 30.4\um\ that Ebrahimi reported on a private cohort. On the same OLIVES folds, however, the two architectures perform equally (Table~\ref{tab:main}).
 
-\begin{table}[!t]
+\begin{table*}[!tb]
 \centering
-\caption{Published fundus-to-OCT methods as reported by their authors. Cohorts, devices and modalities differ, so the values are not comparable and no value is highlighted. --: not reported.}
+\caption{Published fundus-to-OCT methods as reported by their authors. Cohorts, devices and modalities differ, so the values are not comparable and no value is highlighted. Accuracy is given for ci-DME at 300\um\ and for the thickness-map error. --: not reported or reported with another output, threshold or metric (Arcadu: AUC 0.97 for CST $>250\um$; S\"ukei: CST $R^2$ 0.286).}
 \label{tab:lit}
-\scriptsize\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{llll}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllcccc}
 \toprule
-\multicolumn{4}{l}{\textit{(a) Input, data and output}} \\
-Method & Input & Data (public?) & Output \\
+Method & Input & Data (public?) & Output & \makecell{Map MAE\\(\ensuremath{\upmu}m)} & \makecell{ci-DME\\AUROC} & \makecell{Sens / Spec\\(\%)} \\
 \midrule
-Varadarajan 2020~\cite{varadarajan2020} & colour & Thailand, UK (no) & ci-DME label \\
-Liu 2022~\cite{liu2022multicenter} & colour & 3,060 eyes (no) & DME label \\
-Holmberg 2020~\cite{holmberg2020} & IR & Spectralis (no) & thickness map \\
-Sun 2023~\cite{sun2023m2frt} & IR + colour & DME cohort (no) & map, ETDRS grid \\
-Cheng 2025~\cite{cheng2025gldrt} & colour & 283 patients (no) & thickness map \\
-Arcadu 2019~\cite{arcadu2019} & colour & RIDE/RISE trials (no) & CST, CFT \\
-Ebrahimi 2026~\cite{ebrahimi2026} & IR & 531 eyes (no) & thickness map \\
-\modelname\ (ours) & IR & OLIVES, 759 (yes) & \makecell[l]{map, $\sigma$, CST,\\ DME, biomarkers} \\
+Varadarajan 2020~\cite{varadarajan2020} & colour & Thailand, UK (no) & ci-DME label & -- & 0.89 & 85 / 80 \\
+Liu 2022~\cite{liu2022multicenter} & colour & 3,060 eyes (no) & DME label & -- & -- & -- \\
+Holmberg 2020~\cite{holmberg2020} & IR & Spectralis (no) & thickness map & -- & -- & -- \\
+Sun 2023~\cite{sun2023m2frt} & IR + colour & DME cohort (no) & map, ETDRS grid & -- & -- & -- \\
+Cheng 2025~\cite{cheng2025gldrt} & colour & 283 patients (no) & thickness map & -- & -- & -- \\
+Arcadu 2019~\cite{arcadu2019} & colour & RIDE/RISE trials (no) & CST, CFT & -- & -- & -- \\
+Ebrahimi 2026~\cite{ebrahimi2026} & IR & 531 eyes (no) & thickness map & 30.4 & 0.869 & 69.1 / 88.7 \\
+S\"ukei 2024~\cite{sukei2024multimodal} & IR & OLIVES (yes) & CST & -- & -- & -- \\
 \midrule
-\multicolumn{4}{l}{\textit{(b) Reported accuracy}} \\
-Method & \makecell{Map MAE\\(\ensuremath{\upmu}m)} & \makecell{ci-DME\\AUROC} & \makecell{Sens / Spec\\(\%)} \\
-\midrule
-Varadarajan 2020~\cite{varadarajan2020} & -- & 0.89 & 85 / 80 \\
-Ebrahimi 2026~\cite{ebrahimi2026} & 30.4 & 0.869 & 69.1 / 88.7 \\
-\modelname, ensemble (ours) & 34.8 & 0.943 & 78.7 / 89.4 \\
+\modelname\ (ours) & IR & OLIVES, 759 (yes) & map, $\sigma$, CST, DME, biomarkers & 34.8 & 0.943 & 78.7 / 89.4 \\
 \bottomrule
 \end{tabular}
+\end{table*}
 
-\vspace{1pt}{\scriptsize Part (b) lists only methods that report all three measures for ci-DME at 300\um\ or a thickness-map error; the other methods use other outputs, thresholds or metrics (Arcadu: AUC 0.97 for CST $>250\um$).}
-\end{table}
+Table~\ref{tab:main} gives the fair comparison on the same patients. Two differences in training data and tuning should be kept in mind. The Varadarajan classifier could only use the 759 visits with clinical labels, while the thickness networks used 3,038 visits. DeepRT was run with the settings of its public code and was not tuned further. Its low correlation may therefore partly come from settings that were designed for another cohort and resolution.
+\modelname\ was better than DeepRT on every measure ($p<0.001$). It was better than the Varadarajan classifier in AUROC ($+0.052$, 95\% CI 0.017 to 0.094). It was also better than a single Ebrahimi network in correlation ($+0.053$, $p=0.020$) and AUROC ($+0.023$, $p=0.019$). We applied a Holm correction within the comparisons of Table~\ref{tab:main}, five for correlation and six for AUROC. After this correction the differences to DeepRT and Varadarajan stay significant. The two borderline differences do not (adjusted $p=0.08$ for correlation and $0.06$ for AUROC). An average of the same number of Ebrahimi seeds performed about as well (AUROC $-0.004$, $-0.014$ to $0.004$; correlation $+0.020$, $p=0.079$). As single models, \ftmulti\ and the Ebrahimi network did not differ ($p\ge0.49$). The CST and DME accuracy is therefore driven by model averaging and not by the architecture.
+Nested selection lowered the estimate of \modelname\ by about 0.02 in correlation and 0.005 in AUROC. A constant prediction at the median CST has an error of 33.7\um. Above 400\um\ its error is 270\um, against 120\um\ for \modelname. Most visits are thin, so the mean error is dominated by them. Single networks were only about 1.4\um\ better than the constant. Their value lies in tracking the thickness (correlation 0.70--0.73) and in the thick eyes that matter clinically. For these eyes the error fell from 270 to 117--139\um. Thick eyes are under-estimated, which is a regression towards the mean. The Bland--Altman limits ($\pm90\um$) are too wide for measuring a single eye. The model is therefore a screening tool and not a replacement for OCT measurement. \hybrid\ also uses DME labels. It gave the best CST correlation and error and the highest sensitivity at 90\% specificity. Its Brier score (0.055) was lower than that of the Varadarajan classifier, even after Platt recalibration (0.070).
 
-Table~\ref{tab:main} is the fair comparison on identical patients. Two differences in training data and tuning should be kept in mind: the Varadarajan classifier could only use the 759 visits with clinical labels, against 3,038 visits for the thickness networks, and DeepRT was run with the settings of its public code without further tuning, so its low correlation may partly reflect a configuration that was designed for a different cohort and resolution. The ensemble outperformed DeepRT on every measure ($p<0.001$), the Varadarajan classifier in AUROC ($+0.052$, 95\% CI 0.017 to 0.094) and a single Ebrahimi network in correlation ($+0.053$, $p=0.020$) and AUROC ($+0.023$, $p=0.019$); after Holm correction within the comparisons of Table~\ref{tab:main} (five for correlation, six for AUROC), the differences to DeepRT and Varadarajan remain significant, whereas these two borderline differences do not (adjusted $p=0.08$ for correlation and $0.06$ for AUROC). An equally sized seed ensemble of the Ebrahimi network, however, performed comparably (AUROC $-0.004$, $-0.014$ to $0.004$; correlation $+0.020$, $p=0.079$), and as single models \ftmulti\ and the Ebrahimi network did not differ ($p\ge0.49$). Ensembling, not the architecture, therefore drives the CST and DME accuracy. Nested selection lowered the ensemble's estimate by about 0.02 in correlation and 0.005 in AUROC; a constant predictor at the median CST has an error of 33.7\um\ (270\um\ above 400\um, against 120\um\ for the ensemble). Because most visits are thin, the mean error is dominated by them, and single networks were only about 1.4\um\ better than this constant; their value lies in tracking thickness (correlation 0.70--0.73) and in the thick eyes that matter clinically, where the error fell from 270 to 117--139\um. Thick eyes are under-estimated (regression towards the mean), and the Bland--Altman limits ($\pm90\um$) are too wide for measuring an individual eye, so the model is a screening tool, not a substitute for OCT measurement. \hybrid, which also uses DME labels, gave the best CST correlation and error and the highest sensitivity at 90\% specificity; its Brier score (0.055) was lower than that of the Varadarajan classifier even after Platt recalibration (0.070).
+We used a single cut-off of 300\um. The Spectralis cut-offs, however, differ by sex: about 305\um\ for women and 320\um\ for men. OLIVES does not record sex. We therefore also labelled ci-DME at 305\um\ (79 positive visits) and 320\um\ (68) and applied the same cut-off to the prediction. \modelname\ then reached a sensitivity and specificity of 75.9 and 90.4\% and of 66.2 and 93.9\%, against 78.7 and 89.4\% at 300\um. The AUROC of a three-network average changed by less than 0.01 across the three definitions (0.935, 0.940, 0.942). The ranking of visits therefore does not depend on the cut-off. Only the operating point moves.
 
-\textbf{Threshold.} The 300\um\ cut-off is a single value, whereas the Spectralis cut-offs are sex-specific (about 305\um\ for women and 320\um\ for men); OLIVES does not record sex. Re-labelling ci-DME at 305\um\ (79 positive visits) and 320\um\ (68) and applying the same cut-off to the prediction gave a sensitivity / specificity of 75.9 / 90.4\% and 66.2 / 93.9\% for the ensemble, against 78.7 / 89.4\% at 300\um. The AUROC of a three-network ensemble changed by less than 0.01 across the three definitions (0.935, 0.940, 0.942), so the ranking of visits does not depend on the choice; only the operating point moves.
-
-\begin{table}[!t]
+\begin{table*}[!tb]
 \centering
-\caption{Same patients and folds (OLIVES, out of fold, 759 labelled visits, 89 ci-DME from 53 patients). (a) CST agreement; (b) ci-DME detection. Sensitivity / specificity at $\widehat{\text{CST}}\ge300\um$ (Varadarajan: $p\ge0.5$). Labels: trained with DME labels. \ftmulti: the single network adopted by the validation rule (all three token sources); \ftoct\ in Fig.~\ref{fig:abl} uses the OCT-aligned tokens only. Best value per column in bold.}
+\caption{Same patients and folds (OLIVES, out of fold, 759 labelled visits, 89 ci-DME from 53 patients): CST agreement and ci-DME detection. Sensitivity and specificity at $\widehat{\text{CST}}\ge300\um$ (Varadarajan: $p\ge0.5$). Labels: trained with DME labels. \ftmulti\ is the single network adopted by the validation rule (all three token sources). \ftoct\ in Fig.~\ref{fig:abl} uses the OCT-aligned tokens only. (15): average of fifteen networks. Best value per column in bold.}
 \label{tab:main}
-\scriptsize\setlength{\tabcolsep}{2pt}
-\resizebox{\fitw}{!}{%
-\begin{tabular}{lccc}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
 \toprule
-\multicolumn{4}{l}{\textit{(a) CST}} \\
-Model & Labels & CST $r$ [95\% CI] & MAE (\ensuremath{\upmu}m) \\
+ & & \multicolumn{2}{c}{CST} & \multicolumn{4}{c}{ci-DME} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}
+Model & Labels & $r$ [95\% CI] & MAE (\ensuremath{\upmu}m) & AUROC [95\% CI] & AUPRC & \makecell{Sens @\\90\% spec} & \makecell{Sens / Spec\\(\%)} \\
 \midrule
-Constant median (263\um) & no & -- & 33.7 \\
-DeepRT~\cite{holmberg2020} & no & 0.426 [0.325, 0.543] & 38.9 \\
-Varadarajan~\cite{varadarajan2020} & yes & -- & -- \\
-Ebrahimi~\cite{ebrahimi2026}, single & no & 0.704 [0.607, 0.784] & 32.3 \\
-Ebrahimi~\cite{ebrahimi2026}, ens.\ (15) & no & 0.738 [0.645, 0.813] & 30.0 \\
+Constant median (263\um) & no & -- & 33.7 & 0.500 & 0.117 & -- & 0 / 100 \\
+DeepRT~\cite{holmberg2020} & no & 0.426 [0.325, 0.543] & 38.9 & 0.824 & 0.503 & 50.6 & 61.8 / 84.3 \\
+Varadarajan~\cite{varadarajan2020} & yes & -- & -- & 0.891 & 0.596 & 70.8 & 75.3 / 87.8 \\
+Ebrahimi~\cite{ebrahimi2026}, single & no & 0.704 [0.607, 0.784] & 32.3 & 0.920 & 0.694 & 75.3 & 74.2 / 92.2 \\
+Ebrahimi~\cite{ebrahimi2026}, 15 seeds & no & 0.738 [0.645, 0.813] & 30.0 & \textbf{0.947} [0.916, 0.974] & 0.743 & 84.3 & 79.8 / 91.6 \\
 \midrule
-\ftmulti\ (single) & no & 0.730 [0.635, 0.809] & 32.4 \\
-\modelname, ens.\ (15) & no & 0.757 [0.666, 0.832] & 29.8 \\
-\modelname, ens., nested & no & 0.739 & 31.3 \\
-\hybrid & yes & \textbf{0.791} [0.721, 0.853] & \textbf{27.8} \\
+\ftmulti\ (single) & no & 0.730 [0.635, 0.809] & 32.4 & 0.911 [0.864, 0.950] & 0.708 & 75.3 & 78.7 / 88.2 \\
+\modelname\ (15) & no & 0.757 [0.666, 0.832] & 29.8 & 0.943 [0.910, 0.971] & \textbf{0.755} & 77.5 & 78.7 / 89.4 \\
+\modelname, nested & no & 0.739 & 31.3 & 0.938 & -- & -- & -- \\
+\hybrid & yes & \textbf{0.791} [0.721, 0.853] & \textbf{27.8} & 0.939 [0.902, 0.969] & 0.736 & \textbf{85.4} & 85.4 / 89.4 \\
 \bottomrule
-\end{tabular}}
-
-\vspace{4pt}
-\resizebox{\fitw}{!}{%
-\begin{tabular}{lcccc}
-\toprule
-\multicolumn{5}{l}{\textit{(b) ci-DME}} \\
-Model & AUROC [95\% CI] & AUPRC & \makecell{Sens @\\90\% spec} & \makecell{Sens / Spec\\(\%)} \\
-\midrule
-Constant median (263\um) & 0.500 & 0.117 & -- & 0 / 100 \\
-DeepRT~\cite{holmberg2020} & 0.824 & 0.503 & 50.6 & 61.8 / 84.3 \\
-Varadarajan~\cite{varadarajan2020} & 0.891 & 0.596 & 70.8 & 75.3 / 87.8 \\
-Ebrahimi~\cite{ebrahimi2026}, single & 0.920 & 0.694 & 75.3 & 74.2 / 92.2 \\
-Ebrahimi~\cite{ebrahimi2026}, ens.\ (15) & \textbf{0.947} [0.916, 0.974] & 0.743 & 84.3 & 79.8 / 91.6 \\
-\midrule
-\ftmulti\ (single) & 0.911 [0.864, 0.950] & 0.708 & 75.3 & 78.7 / 88.2 \\
-\modelname, ens.\ (15) & 0.943 [0.910, 0.971] & \textbf{0.755} & 77.5 & 78.7 / 89.4 \\
-\modelname, ens., nested & 0.938 & -- & -- & -- \\
-\hybrid & 0.939 [0.902, 0.969] & 0.736 & \textbf{85.4} & 85.4 / 89.4 \\
-\bottomrule
-\end{tabular}}
-\end{table}
+\end{tabular}
+\end{table*}
 
 
 \subsection{Map Quality and Agreement}\label{sec:map}
 \begin{figure*}[!tb]
 \centering
-\includegraphics[width=0.46\textwidth]{figs/fig_p1_roc.pdf}\hfill
-\includegraphics[width=0.52\textwidth]{figs/fig_p1_scatter.pdf}
-\caption{Left: ci-DME ROC curves on identical visits (dashed and dotted: re-implemented methods; ``no labels'' in the legend means no clinical labels in network training, while the CST read-out is calibrated linearly on validation folds). Right: ensemble against clinical CST and Bland--Altman plot (bias $-0.4\um$, limits $-90$ to $+89\um$).}
+\includegraphics[height=0.30\textwidth]{figs/fig_p1_roc.pdf}\hfill
+\includegraphics[height=0.30\textwidth]{figs/fig_p1_scatter.pdf}
+\caption{Left: ci-DME ROC curves on the same visits. Dashed and dotted lines are re-implemented methods. ``No labels'' in the legend means no clinical labels in network training; the CST read-out is still calibrated linearly on validation folds. Right: \modelname\ against the clinical CST and Bland--Altman plot (bias $-0.4\um$, limits $-90$ to $+89\um$).}
 \label{fig:roc}
 \end{figure*}
-The ensemble gave the lowest map error in every ETDRS ring and the highest SSIM and PSNR (Table~\ref{tab:ext1}), with small margins over the Ebrahimi ensemble. ICC and Lin's concordance ranked the methods as the correlation did (0.727 for the ensemble, 0.767 for \hybrid). All methods were least accurate above 400\um\ (41 visits), where thick eyes are under-estimated (Fig.~\ref{fig:roc}).
+\modelname\ gave the lowest map error in every ETDRS ring and the highest SSIM and PSNR (Table~\ref{tab:ext1}). Its margins over the Ebrahimi seed average were small. ICC and Lin's concordance ranked the methods in the same order as the correlation (0.727 for \modelname\ and 0.767 for \hybrid). All methods were least accurate above 400\um\ (41 visits), where thick eyes are under-estimated (Fig.~\ref{fig:roc}).
 
-\textbf{Computational cost.} Each member has 4.8\,M (base U-Net) to 5.1\,M (token variants) trainable parameters, 76\,M for the fifteen networks; DeepRT has 32.4\,M. One forward pass of a $224\times224$ image took 42\,ms (base) and 46\,ms (token variant) on four cores of a desktop CPU (Intel i7-14700), so the fifteen networks need about 0.7\,s per image on a CPU. The three frozen token encoders run once per image in addition and were not timed; a seed ensemble of the base network, which was as accurate (Table~\ref{tab:main}), needs no encoder.
+Each network has 4.8\,M (base U-Net) to 5.1\,M (token variants) trainable parameters, or 76\,M for all fifteen. DeepRT has 32.4\,M. One forward pass of a $224\times224$ image took 42\,ms (base) and 46\,ms (token variant) on four cores of a desktop CPU (Intel i7-14700). The fifteen networks therefore need about 0.7\,s per image on a CPU. The three frozen token encoders run once per image in addition and were not timed. A seed average of the base network was as accurate (Table~\ref{tab:main}) and needs no encoder.
 
-\begin{table}[!t]
+\begin{table*}[!tb]
 \centering
-\caption{(a) Map quality on all test visits with a usable OCT target ($n=3{,}016$; 22 of the 3,038 visits have fewer than 500 valid target cells and are excluded); centre, inner, outer: MAE per ETDRS ring. (b) CST agreement on the 759 labelled visits. Errors in \ensuremath{\upmu}m; \hybrid\ predicts no map. ICC and CCC nearly coincide because the CST is calibrated on validation folds, which removes systematic bias. Best value per column in bold.}
+\caption{Map quality and CST agreement. Map: all test visits with a usable OCT target ($n=3{,}016$); 22 of the 3,038 visits have fewer than 500 valid target cells and are excluded. Centre, inner, outer: MAE per ETDRS ring. CST agreement: the 759 labelled visits. Errors in \ensuremath{\upmu}m. \hybrid\ predicts no map. ICC and CCC nearly coincide because the CST is calibrated on validation folds, which removes systematic bias. Best value per column in bold.}
 \label{tab:ext1}
-\scriptsize\setlength{\tabcolsep}{2pt}
-\resizebox{\fitw}{!}{%
-\begin{tabular}{lccccccc}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccccccc}
 \toprule
-\multicolumn{8}{l}{\textit{(a) Thickness map}} \\
-Model & RMSE & MAE & SSIM & PSNR & Centre & Inner & Outer \\
+ & \multicolumn{7}{c}{Thickness map} & \multicolumn{4}{c}{CST agreement} \\
+\cmidrule(lr){2-8}\cmidrule(lr){9-12}
+Model & RMSE & MAE & SSIM & PSNR & Centre & Inner & Outer & ICC & CCC & RMSE & MAE $>$400 \\
 \midrule
-DeepRT~\cite{holmberg2020} & 58.5 & 45.0 & 0.35 & 18.9 & 67.2 & 47.5 & 42.8 \\
-Ebrahimi~\cite{ebrahimi2026} & 48.9 & 36.8 & 0.48 & 20.5 & 49.0 & 35.9 & 35.8 \\
-Ebrahimi, ens.\ (15) & 47.5 & 35.5 & 0.49 & 20.8 & 45.9 & 34.4 & 34.7 \\
-\ftmulti\ (single) & 48.2 & 36.1 & 0.48 & 20.6 & 48.7 & 35.4 & 35.2 \\
-\modelname, ens. & \textbf{46.8} & \textbf{34.8} & \textbf{0.50} & \textbf{20.9} & \textbf{45.7} & \textbf{33.7} & \textbf{34.0} \\
-\bottomrule
-\end{tabular}}
-
-\vspace{4pt}
-\begin{tabular}{lcccc}
-\toprule
-\multicolumn{5}{l}{\textit{(b) CST agreement}} \\
-Model & ICC & CCC & RMSE & MAE $>$400 \\
-\midrule
-DeepRT~\cite{holmberg2020} & 0.329 & 0.329 & 63.4 & 202.7 \\
-Ebrahimi~\cite{ebrahimi2026} & 0.676 & 0.676 & 50.1 & 139.1 \\
-Ebrahimi, ens.\ (15) & 0.711 & 0.711 & 47.3 & 124.5 \\
-\ftmulti\ (single) & 0.710 & 0.710 & 47.9 & 116.8 \\
-\modelname, ens. & 0.727 & 0.727 & 45.7 & 119.5 \\
-\hybrid & \textbf{0.767} & \textbf{0.766} & \textbf{42.8} & \textbf{105.9} \\
+DeepRT~\cite{holmberg2020} & 58.5 & 45.0 & 0.35 & 18.9 & 67.2 & 47.5 & 42.8 & 0.329 & 0.329 & 63.4 & 202.7 \\
+Ebrahimi~\cite{ebrahimi2026} & 48.9 & 36.8 & 0.48 & 20.5 & 49.0 & 35.9 & 35.8 & 0.676 & 0.676 & 50.1 & 139.1 \\
+Ebrahimi, 15 seeds & 47.5 & 35.5 & 0.49 & 20.8 & 45.9 & 34.4 & 34.7 & 0.711 & 0.711 & 47.3 & 124.5 \\
+\ftmulti\ (single) & 48.2 & 36.1 & 0.48 & 20.6 & 48.7 & 35.4 & 35.2 & 0.710 & 0.710 & 47.9 & 116.8 \\
+\modelname & \textbf{46.8} & \textbf{34.8} & \textbf{0.50} & \textbf{20.9} & \textbf{45.7} & \textbf{33.7} & \textbf{34.0} & 0.727 & 0.727 & 45.7 & 119.5 \\
+\hybrid & -- & -- & -- & -- & -- & -- & -- & \textbf{0.767} & \textbf{0.766} & \textbf{42.8} & \textbf{105.9} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Ablation and OCT Biomarkers}\label{sec:abl}
-Fig.~\ref{fig:abl} isolates each component on single models. The heteroscedastic likelihood with biomarker heads cost a little correlation (0.704 to 0.681) but provided the uncertainty; OCT-aligned tokens recovered it (0.720) but did not raise the ci-DME AUROC (0.904 against 0.920 for the base network), the four token sources stayed within 0.02 of each other, and multi-layer tokens, LoRA fine-tuning or a $\beta$-NLL loss~\cite{seitzer2022} were not adopted by the validation rule. Shuffling tokens across patients at test time lowered the correlation to 0.494, so the trained network uses their content, but it gains no accuracy from them over the base network. Ensembling made the largest difference: five variants lowered the CST error by 2.3\um\ and raised the AUROC by 0.031, and three seeds per variant added 0.018 in correlation.
-Edema-related findings were recognised from the IR image alone (Table~\ref{tab:bm}): AUROC 0.89 for DRT/ME, 0.83 for intraretinal fluid and 0.80 for hemorrhages. The line-pooled loss without tokens reached a mean AUROC of 0.682 against 0.643 for a trained linear probe and 0.685 with tokens ($+0.003$, $-0.013$ to $0.019$), so the gain comes from the loss, not the tokens. Labels refer to whole B-scans, so the read-out is validated only at the level of a B-scan line; where along the line a finding lies is not validated. Three of the nine findings (vitreous debris and the two vitreoretinal-interface findings, PAVF and FAVF) stayed at chance.
+Fig.~\ref{fig:abl} tests each component on single models. The heteroscedastic likelihood with biomarker heads lowered the correlation a little, from 0.704 to 0.681, but it provided the uncertainty. OCT-aligned tokens brought the correlation back to 0.720. They did not raise the ci-DME AUROC (0.904 against 0.920 for the base network). The four token sources stayed within 0.02 of each other. Multi-layer tokens, LoRA fine-tuning and a $\beta$-NLL loss~\cite{seitzer2022} were not adopted by the validation rule. Shuffling tokens across patients at test time lowered the correlation to 0.494. The trained network therefore uses their content, but it gains no accuracy from them over the base network. Model averaging made the largest difference. Five variants lowered the CST error by 2.3\um\ and raised the AUROC by 0.031. Three seeds per variant added 0.018 in correlation.
+
+Edema-related findings were recognised from the IR image alone (Table~\ref{tab:bm}). The AUROC was 0.89 for DRT/ME, 0.83 for intraretinal fluid and 0.80 for hemorrhages. Without tokens, the line-pooled loss reached a mean AUROC of 0.682. A trained linear probe reached 0.643, and the line-pooled loss with tokens 0.685 ($+0.003$, $-0.013$ to $0.019$). The gain therefore comes from the loss and not from the tokens. Labels refer to whole B-scans, so the read-out is validated only at the level of a B-scan line. Where along the line a finding lies is not validated. Three of the nine findings stayed at chance. These were vitreous debris and the two vitreoretinal-interface findings, PAVF and FAVF.
 
 \begin{figure*}[!tb]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_p1_ablation.pdf}
-\caption{Ablation on single models and identical folds. The OCT-aligned-token row is \ftoct\ (CST $r$ 0.720, ci-DME AUROC 0.904); the adopted single network \ftmulti\ ($r$ 0.730, AUROC 0.911) is reported in Table~\ref{tab:main}. Blue: base network and loss change; red: OCT-aligned tokens; orange: other token sources; grey: variants rejected by the validation rule; black: tokens shuffled at test time.}
+\caption{Ablation on single models and the same folds. The OCT-aligned-token row is \ftoct\ (CST $r$ 0.720, ci-DME AUROC 0.904). The adopted single network \ftmulti\ ($r$ 0.730, AUROC 0.911) is reported in Table~\ref{tab:main}. Blue: base network and loss change. Red: OCT-aligned tokens. Orange: other token sources. Grey: variants rejected by the validation rule. Black: tokens shuffled at test time.}
 \label{fig:abl}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
-\caption{OCT biomarkers from the IR image (185 volumes of 87 patients, out of fold, B-scan AUROC). Base U-Net with an untrained read-out, a trained linear probe or the line-pooled loss, and \ftoct\ (line-pooled loss with OCT-aligned tokens). Patient-level 95\% CI of the mean: 0.657--0.704 (line-pooled), 0.661--0.709 (\ftoct). Best value per row in bold.}
+\caption{OCT biomarkers from the IR image (185 volumes of 87 patients, out of fold, B-scan AUROC). The base U-Net is shown with an untrained read-out, a trained linear probe or the line-pooled loss. \ftoct\ uses the line-pooled loss with OCT-aligned tokens. Patient-level 95\% CI of the mean: 0.657--0.704 (line-pooled) and 0.661--0.709 (\ftoct). Best value per row in bold.}
 \label{tab:bm}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
@@ -340,45 +304,38 @@ Mean & 0.614 & 0.643 & 0.682 & \textbf{0.685} \\
 \end{table}
 
 \subsection{Uncertainty and Referral}\label{sec:unc}
-The interval $\widehat{\text{CST}}\pm1.96\,U$ covered 95.9\% of visits, but its half-width ($\pm85\um$) is close to the population limits of agreement, and coverage fell to 61.0\% above 400\um\ and 79.8\% in ci-DME eyes (Table~\ref{tab:intervals}). A constant-width conformal interval needed $\pm97\um$ for the same coverage, so $U$ carries per-visit information, and a conformally scaled member spread performed as well as $U$. Calibrating $U$ within bins of the predicted CST (Mondrian conformal) gave the narrowest intervals ($\pm70.6\um$) and the best interval score, and raised the coverage to 85.4\% above 400\um\ (41 visits, so this value is uncertain) and 89.9\% in ci-DME eyes.
+The interval $\widehat{\text{CST}}\pm1.96\,U$ covered 95.9\% of visits. Its half-width ($\pm85\um$), however, is close to the population limits of agreement. Coverage fell to 61.0\% above 400\um\ and to 79.8\% in ci-DME eyes (Table~\ref{tab:intervals}). A constant-width conformal interval needed $\pm97\um$ for the same coverage. $U$ therefore carries information about each visit. A conformally scaled spread of the networks performed as well as $U$. Calibrating $U$ within bins of the predicted CST (Mondrian conformal) gave the narrowest intervals ($\pm70.6\um$) and the best interval score. It raised the coverage to 85.4\% above 400\um\ and to 89.9\% in ci-DME eyes. The first value rests on only 41 visits and is uncertain.
 
-Its marginal coverage was 92.6\%, below the nominal 95\%. The conformal guarantee holds on average over exchangeable patients, but each fold holds only about 17 patients with several correlated visits each, so the coverage of a single fold varies widely: it was 91.9--99.4\% in four folds and 77.5\% in one, whose thin-retina visits had larger residuals relative to $U$ than the calibration folds (95\% quantile 1.47 against 0.95). Across patients the marginal coverage has a patient-bootstrap 95\% interval of 87.9--96.8\%, which includes the nominal level. The global (non-Mondrian) conformal scaling of $U$ reached 94.1\%; the Mondrian bins trade a little marginal coverage for much better coverage of thick and edematous eyes.
+The marginal coverage of the Mondrian interval was 92.6\%, below the nominal 95\%. The conformal guarantee holds on average over exchangeable patients. Each fold, however, holds only about 17 patients, each with several correlated visits. The coverage of a single fold therefore varies widely. It was 91.9--99.4\% in four folds and 77.5\% in one. In that fold, the thin-retina visits had larger residuals relative to $U$ than in the calibration folds (95\% quantile 1.47 against 0.95). Across patients, the marginal coverage has a patient-bootstrap 95\% interval of 87.9--96.8\%, which includes the nominal level. The global (non-Mondrian) conformal scaling of $U$ reached 94.1\%. The Mondrian bins give up a little marginal coverage for much better coverage of thick and edematous eyes.
 
-$U$ was the weakest score for ranking DME errors (AURC 0.067, against 0.031 for the Ebrahimi seed spread and 0.042 for the \modelname\ member spread). It is therefore useful for interval width, but not as an error detector; a seed spread is the better choice for that purpose.
+$U$ was the weakest score for ranking DME errors. Its AURC was 0.067, against 0.031 for the Ebrahimi seed spread and 0.042 for the spread of the \modelname\ networks. $U$ is therefore useful for the interval width but not as an error detector. A seed spread is the better choice for that purpose.
 
-\begin{table}[!t]
+\begin{table*}[!tb]
 \centering
-\caption{95\% CST intervals and uncertainty ranking (759 labelled visits). All rows except $\pm1.96\,U$ are conformal, with scales fitted on the other four folds. Interval score: Winkler, lower is better; AURC of the DME error. Best value per column in bold.}
+\caption{95\% CST intervals and uncertainty ranking (759 labelled visits). All rows except $\pm1.96\,U$ are conformal, with scales fitted on the other four folds. Interval score: Winkler, lower is better. AURC of the DME error. Best value per column in bold.}
 \label{tab:intervals}
-\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccc}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
 \toprule
-\multicolumn{4}{l}{\textit{(a) All visits}} \\
-Interval & \makecell{Coverage\\(\%)} & \makecell{Half-width\\(\ensuremath{\upmu}m)} & \makecell{Interval\\score} \\
+ & \multicolumn{3}{c}{All visits} & \multicolumn{2}{c}{Thick and edematous eyes} & Ranking \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+Interval & \makecell{Coverage\\(\%)} & \makecell{Half-width\\(\ensuremath{\upmu}m)} & \makecell{Interval\\score} & \makecell{Coverage\\$>$400\,\ensuremath{\upmu}m (\%)} & \makecell{Coverage\\ci-DME (\%)} & AURC \\
 \midrule
-$\pm1.96\,U$ & \textbf{95.9} & 84.6 & 236.7 \\
-Constant width & 95.1 & 96.9 & 294.9 \\
-\modelname\ spread & 93.9 & 84.7 & 229.1 \\
-Ebrahimi ens.\ spread & 95.1 & 86.5 & 237.6 \\
-$U$, Mondrian & 92.6 & \textbf{70.6} & \textbf{193.5} \\
-\midrule
-\multicolumn{4}{l}{\textit{(b) Thick and edematous eyes; ranking}} \\
-Interval & \makecell{Coverage\\$>$400\,\ensuremath{\upmu}m} & \makecell{Coverage\\ci-DME} & AURC \\
-\midrule
-$\pm1.96\,U$ & 61.0 & 79.8 & 0.067 \\
-Constant width & 41.5 & 71.9 & -- \\
-\modelname\ spread & 73.2 & 85.4 & 0.042 \\
-Ebrahimi ens.\ spread & 82.9 & \textbf{91.0} & \textbf{0.031} \\
-$U$, Mondrian & \textbf{85.4} & 89.9 & 0.067 \\
+$\pm1.96\,U$ & \textbf{95.9} & 84.6 & 236.7 & 61.0 & 79.8 & 0.067 \\
+Constant width & 95.1 & 96.9 & 294.9 & 41.5 & 71.9 & -- \\
+\modelname\ spread & 93.9 & 84.7 & 229.1 & 73.2 & 85.4 & 0.042 \\
+Ebrahimi seed spread & 95.1 & 86.5 & 237.6 & 82.9 & \textbf{91.0} & \textbf{0.031} \\
+$U$, Mondrian & 92.6 & \textbf{70.6} & \textbf{193.5} & \textbf{85.4} & 89.9 & 0.067 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-Because $U$ is high where the retina is thick, it acts largely as a disease score: 64.5\% of the 10\% least certain visits were ci-DME. Referring the 20\% least certain visits raised the system sensitivity (model on kept visits, OCT on referred ones) from 78.7 to 88.8\%, nine more edematous eyes, at a total OCT burden of 24.1\% (Table~\ref{tab:ref}, Fig.~\ref{fig:ref}); the kept visits reached a specificity of 95.8\% and a CST error of 21.6\um. These gains, however, come from referring thick eyes, not from uncertainty as such: $U$ correlates with the predicted CST at $r=0.80$. At the same total burden of 24\%, referring the visits with the highest predicted CST found 89.9\% of edematous eyes with a CST error of 20.0\um\ on the kept visits, at least as good as $U$ (88.8\%, 21.6\um); referring the visits closest to 300\um\ also found 89.9\% but left a kept-visit error of 29.0\um, and lowering the threshold to 288\um\ found 89.9\%. Referral by $U$ therefore adds no benefit over the thickness prediction itself; we report it as a negative result, and the value of $U$ lies in the calibrated intervals. The decision curve of \hybrid\ showed a higher net benefit than the classifier and than referring every eye between threshold probabilities of 0.02 and 0.6.
+$U$ is high where the retina is thick, so it acts mostly as a disease score. Of the 10\% least certain visits, 64.5\% were ci-DME. In the system, the model decides the kept visits and the OCT decides the referred ones. Referring the 20\% least certain visits raised the system sensitivity from 78.7 to 88.8\%, which is nine more edematous eyes. The total OCT burden was 24.1\% (Table~\ref{tab:ref}, Fig.~\ref{fig:ref}). The kept visits reached a specificity of 95.8\% and a CST error of 21.6\um.
+These gains, however, come from referring thick eyes and not from the uncertainty itself. $U$ correlates with the predicted CST at $r=0.80$. At the same total burden of 24\%, referring the visits with the highest predicted CST found 89.9\% of the edematous eyes. The CST error on the kept visits was 20.0\um. This is at least as good as $U$ (88.8\%, 21.6\um). Referring the visits closest to 300\um\ also found 89.9\%, but the error on the kept visits was 29.0\um. Lowering the threshold to 288\um\ also found 89.9\%. Referral by $U$ therefore adds nothing over the thickness prediction itself. We report this as a negative result. The value of $U$ lies in the calibrated intervals. The decision curve of \hybrid\ showed a higher net benefit than the classifier and than referring every eye, for threshold probabilities between 0.02 and 0.6.
 
 \begin{table}[!t]
 \centering
-\caption{Referral by $U$: the least certain visits go to OCT. Total burden includes kept visits predicted positive; random: expected system sensitivity of random referral. Best value per row in bold.}
+\caption{Referral by $U$: the least certain visits go to OCT. Total burden includes kept visits predicted positive. Random: expected system sensitivity of random referral. Best value per row in bold.}
 \label{tab:ref}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
@@ -400,20 +357,20 @@ CST MAE kept (\ensuremath{\upmu}m) & 29.8 & 24.0 & \textbf{21.6} & 21.8 \\
 \begin{figure*}[!tb]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_p1_referral.pdf}
-\caption{Referral by $U$. (a) System ci-DME sensitivity and specificity among kept visits; dashed: random referral. (b) CST error on the kept visits.}
+\caption{Referral by $U$. (a) System ci-DME sensitivity and specificity among kept visits. Dashed: random referral. (b) CST error on the kept visits.}
 \label{fig:ref}
 \end{figure*}
 
 \begin{figure*}[!tb]
 \centering
 \includegraphics[width=\textwidth]{figs/fig_p1_seg.pdf}
-\caption{Segmentation examples. Top: Duke DME B-scans with grader 1 (green), the rule-based extractor (v1, red, dashed) and the leave-one-subject-out graph search (v3, cyan). Bottom: OLIVES visits, IR input, OCT-derived thickened region ($>300\um$), predicted probability $p$ and its 0.5 contour.}
+\caption{Segmentation examples. Top: Duke DME B-scans with grader 1 (green), the rule-based extractor (v1, red, dashed) and the leave-one-subject-out graph search (v3, cyan). Bottom: OLIVES visits with the IR input, the OCT-derived thickened region ($>300\um$), the predicted probability $p$ and its 0.5 contour.}
 \label{fig:seg}
 \end{figure*}
 
 \begin{table}[!t]
 \centering
-\caption{Boundary segmentation on Duke DME (110 B-scans, 10 patients), mean absolute errors in \ensuremath{\upmu}m against grader 1. LOSO: settings chosen leave-one-subject-out. Best automatic value in bold.}
+\caption{Boundary segmentation on Duke DME (110 B-scans, 10 patients). Mean absolute errors in \ensuremath{\upmu}m against grader 1. LOSO: settings chosen leave-one-subject-out. Best automatic value in bold.}
 \label{tab:duke}
 \scriptsize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccc}
@@ -431,74 +388,45 @@ Grader 2 & 4.9 & 4.9 & 6.8 \\
 \end{table}
 
 \subsection{Cohort Effects}\label{sec:cohort}
-Trial membership alone separates ci-DME with an AUROC of 0.854, so a model could reach a high pooled AUROC by recognising the cohort. Within each trial the ensemble still discriminated ci-DME (Prime 0.902, 0.810 to 0.965; TREX-DME 0.886, 0.821 to 0.943; trial-stratified 0.899 against 0.943 pooled), and it followed changes within patients: deviations of the predicted from the clinical CST around each patient's mean correlated at $r=0.709$ (755 visits, 83 patients), and 78.6\% of the 103 changes of at least 25\um\ had the correct sign.
+Trial membership alone separates ci-DME with an AUROC of 0.854. A model could therefore reach a high pooled AUROC just by recognising the cohort. Within each trial, \modelname\ still separated ci-DME. The AUROC was 0.902 in Prime (0.810 to 0.965) and 0.886 in TREX-DME (0.821 to 0.943). The trial-stratified AUROC was 0.899, against 0.943 pooled. The model also followed changes within patients. Around each patient's mean, the deviations of the predicted CST from the clinical CST correlated at $r=0.709$ (755 visits, 83 patients). Of the 103 changes of at least 25\um, 78.6\% had the correct sign.
 
 \subsection{Target Validation and Segmentation}\label{sec:seg}
-Against the first Duke grader, the original extractor erred by 8.7\um\ (ILM) and 9.0\um\ (BM), and its BM error doubled under fluid (Table~\ref{tab:duke}). The leave-one-subject-out graph search reduced the errors to 4.8 and 5.0\um, at the level of the second grader (4.9 and 4.9\um) and comparable to the published kernel-regression method of Chiu~\cite{chiu2015kernel} (5.7 and 5.1\um, its outputs scored with the same code); the total-thickness error (7.3\um) remained above Chiu's (5.6\um). Fig.~\ref{fig:seg} shows examples.
+Against the first Duke grader, the original extractor had errors of 8.7\um\ for ILM and 9.0\um\ for BM. Its BM error doubled under fluid (Table~\ref{tab:duke}). The leave-one-subject-out graph search reduced the errors to 4.8 and 5.0\um. This is at the level of the second grader (4.9 and 4.9\um). It is also comparable to the published kernel-regression method of Chiu~\cite{chiu2015kernel} (5.7 and 5.1\um), whose outputs we scored with the same code. The total-thickness error (7.3\um) stayed above that of Chiu (5.6\um). Fig.~\ref{fig:seg} shows examples.
 
-On OLIVES, the refined targets agreed slightly better with the clinical CST (v2: $r=0.841$, error 16.4\um; v3: 0.835, 16.6\um; v1: 0.824, 23.8\um). Retrained on them, every fundus model became a little more accurate: on v1, v2 and v3, \ftbase\ reached a CST $r$ of 0.707, 0.714 and 0.736 (error 33.1, 31.2 and 30.5\um; AUROC 0.927, 0.925 and 0.932), and the Ebrahimi network 0.733, 0.742 and 0.742 (30.5, 29.9 and 29.8\um; AUROC 0.941, 0.937 and 0.934). The pre-specified rule (lower CST error, AUROC not lower by more than 0.01) adopted v3. For the six-network ensemble of three \ftbase\ and three Ebrahimi networks, the CST error fell from 31.3 to 29.5\um\ ($-1.8$, $-3.6$ to $0.1$) and the correlation rose from 0.727 to 0.746 ($+0.018$, $-0.005$ to $0.043$); neither change is significant, and the AUROC stayed at 0.94. With v3 targets the single-architecture gap to the Ebrahimi network closed ($r$ $-0.006$, $-0.039$ to $0.021$). Oversampling thick eyes threefold did not lower the validation error of thick eyes and was not adopted. Target noise is substantial: the v1 target differs from the clinical CST by 23.8\um, not far below the model error of about 30\um. Yet reducing this target error by about 30\% (to 16.6\um) lowered the model error by only 1.8\um, a change that is not significant. This suggests, within the limited power of 87 patients, that target noise is not the main limit and that the information available in the IR image is the larger one.
+On OLIVES, the refined targets agreed slightly better with the clinical CST. The correlation and error were 0.841 and 16.4\um\ for v2, 0.835 and 16.6\um\ for v3, and 0.824 and 23.8\um\ for v1. Retrained on them, every fundus model became a little more accurate. On v1, v2 and v3, \ftbase\ reached a CST $r$ of 0.707, 0.714 and 0.736. Its error was 33.1, 31.2 and 30.5\um\ and its AUROC 0.927, 0.925 and 0.932. The Ebrahimi network reached 0.733, 0.742 and 0.742, with errors of 30.5, 29.9 and 29.8\um\ and AUROCs of 0.941, 0.937 and 0.934. The pre-specified rule adopted v3. This rule asks for a lower CST error and an AUROC that is not lower by more than 0.01.
+We also averaged six networks, three \ftbase\ and three Ebrahimi networks. For this average, the CST error fell from 31.3 to 29.5\um\ ($-1.8$, $-3.6$ to $0.1$). The correlation rose from 0.727 to 0.746 ($+0.018$, $-0.005$ to $0.043$). Neither change is significant, and the AUROC stayed at 0.94. With v3 targets the single-architecture gap to the Ebrahimi network closed ($r$ $-0.006$, $-0.039$ to $0.021$). Oversampling thick eyes threefold did not lower the validation error of thick eyes and was not adopted.
+Target noise is large. The v1 target differs from the clinical CST by 23.8\um, which is not far below the model error of about 30\um. Yet reducing this target error by about 30\% (to 16.6\um) lowered the model error by only 1.8\um, and this change is not significant. Within the limited power of 87 patients, this suggests that target noise is not the main limit. The information in the IR image is the larger limit.
 
-The en-face thickened region ($>300\um$; 63\% of valid cells) was segmented from the IR image with a pooled AUPR of 0.85 (0.82 to 0.88) and a Dice of 0.80 (0.77 to 0.83; per visit 0.77), the same Dice as thresholding $\mu$ alone, so $\sigma$ adds no segmentation accuracy but gives each cell a probability.
+The en-face thickened region ($>300\um$) covers 63\% of the valid cells. It was segmented from the IR image with a pooled AUPR of 0.85 (0.82 to 0.88). The Dice was 0.80 (0.77 to 0.83), and 0.77 per visit. Thresholding $\mu$ alone gave the same Dice. $\sigma$ therefore adds no segmentation accuracy, but it gives each cell a probability.
 
+\subsection{Exploratory: Transfer to Colour Fundus Images}\label{sec:transfer}
+This analysis is exploratory. The effects are small, and the network was never trained on colour photographs. On the IDRiD training images, the predicted CST separated macular edema at chance level with the green channel (AUROC 0.51) and with luminance (0.50). The red channel, which is closest to near-infrared, was slightly better (0.58). Tested once, the red channel gave 0.66 (0.55 to 0.76). A logistic model on the eight features, fitted on the training images, gave 0.75 (0.66 to 0.84). The IDRiD edema grade is defined by exudates near the fovea and not by measured thickness. This is therefore only an indirect check.
+Messidor-2 is an independent colour set from another population and camera. On it, the pre-specified red-channel read-out gave a referable-DME AUROC of 0.655 (0.602 to 0.709; 151 of 1,744 images positive). This is the same as on the IDRiD test images. The logistic model fitted on IDRiD gave 0.669 (0.619 to 0.717), and the green channel 0.623 (0.578 to 0.670). The predicted CST was 315\um\ in eyes with DME and 307\um\ without. The OCT-derived signal therefore transfers to colour photographs, but only weakly. The Messidor-2 labels are again defined by exudates and not by thickness.
 
-
-
-\subsection{Exploratory: Transfer to Colour Fundus Grading}\label{sec:transfer}
-This analysis is exploratory: the effects are small and the network was never trained on colour photographs. On the IDRiD training images, the predicted CST separated macular edema at chance level with the green channel (AUROC 0.51) and luminance (0.50) and slightly better with the red channel (0.58), the channel closest to near-infrared. Tested once, the red channel gave 0.66 (0.55 to 0.76), and a logistic model on the eight features, fitted on the training images, 0.75 (0.66 to 0.84). The IDRiD edema grade is defined by exudates near the fovea, not by measured thickness, so this is only an indirect check. On Messidor-2, an independent colour set from another population and camera, the pre-specified red-channel read-out gave a referable-DME AUROC of 0.655 (0.602 to 0.709; 151 of 1,744 images positive), the same as on the IDRiD test images; the logistic model fitted on IDRiD gave 0.669 (0.619 to 0.717) and the green channel 0.623 (0.578 to 0.670). The predicted CST was 315\um\ in eyes with DME and 307\um\ without. The OCT-derived signal therefore transfers to colour photographs, but weakly, and the Messidor-2 labels are again defined by exudates rather than by thickness.
-The five fold models of \ftbase\ were applied to colour photographs of the DDR grading set~\cite{li2019ddr}, made IR-like (central 30 of 45 degrees, intensity matched to OLIVES). Eight features per image (CST, mean, 95th percentile and inner-ring thickness, central $\sigma$, DRT/ME and IRF probability, fold spread of the CST) were added to a lesion-evidence grading model (image classifier plus 44 lesion features), fitted on DDR validation images and tested once on 3,630 test images. The predicted thickness rose with the DR grade (313 to 324\um\ from grade 0 to 3). The red-channel features had the lower validation log-loss and replaced the green ones by the pre-specified rule. They raised the moderate-DR sensitivity by 1.7 points, the referable-DR sensitivity by 1.0 and the accuracy by 0.5, whereas the QWK ($+0.004$, $-0.000$ to $0.008$) did not change and the mild-DR sensitivity fell by a non-significant 1.2 points (Table~\ref{tab:transfer}). Simple intensity statistics of the same crop gave gains of similar size (moderate $+1.3$, referable $+0.8$), so most of the effect may come from macular image content rather than from OCT-derived knowledge; the OCT features still added to the crop statistics (moderate $+1.3$, referable $+0.9$, both significant). The clinical value of these gains is small.
-
-\begin{table}[!t]
-\centering
-\caption{Exploratory: OCT-derived features in colour fundus grading (DDR, 3,630 test images); differences with 95\% paired bootstrap intervals; significant gains in bold. Columns: (1) OCT features, red channel (adopted), and (2) green channel, each against the lesion model; (3) eight intensity statistics of the same macular crop against the lesion model; (4) crop statistics plus OCT features (green) against crop statistics alone.}
-\label{tab:transfer}
-\scriptsize\setlength{\tabcolsep}{2pt}
-\resizebox{\fitw}{!}{%
-\begin{tabular}{lcccc}
-\toprule
- & (1) Red & (2) Green & (3) Crop & (4) Crop + OCT \\
-\midrule
-QWK & \makecell{$+0.004$\\{}[$-0.000$, $0.008$]} & \makecell{$+0.003$\\{}[$-0.001$, $0.007$]} & \makecell{$+0.000$\\{}[$-0.004$, $0.005$]} & \makecell{$+0.003$\\{}[$-0.002$, $0.008$]} \\
-Mild sens.\ (\%) & \makecell{$-1.2$\\{}[$-4.9$, $1.8$]} & \makecell{$+1.2$\\{}[$-1.2$, $3.7$]} & \makecell{$-1.8$\\{}[$-5.2$, $1.2$]} & \makecell{$+1.8$\\{}[$-0.6$, $4.8$]} \\
-Moderate sens.\ (\%) & \makecell{$\mathbf{+1.7}$\\{}[$0.8$, $2.7$]} & \makecell{$\mathbf{+1.4}$\\{}[$0.6$, $2.3$]} & \makecell{$\mathbf{+1.3}$\\{}[$0.3$, $2.3$]} & \makecell{$\mathbf{+1.3}$\\{}[$0.6$, $2.2$]} \\
-Referable sens.\ (\%) & \makecell{$\mathbf{+1.0}$\\{}[$0.3$, $1.7$]} & \makecell{$\mathbf{+0.9}$\\{}[$0.3$, $1.7$]} & \makecell{$\mathbf{+0.8}$\\{}[$0.1$, $1.5$]} & \makecell{$\mathbf{+0.9}$\\{}[$0.3$, $1.5$]} \\
-Accuracy (\%) & \makecell{$\mathbf{+0.5}$\\{}[$0.1$, $0.9$]} & \makecell{$\mathbf{+0.5}$\\{}[$0.2$, $0.9$]} & \makecell{$+0.1$\\{}[$-0.3$, $0.6$]} & \makecell{$\mathbf{+0.6}$\\{}[$0.3$, $1.0$]} \\
-\bottomrule
-\end{tabular}}
-\end{table}
+OEFI has colour photographs and OCT of the same eyes. On its 414 paired eyes, the red-channel CST gave an AUROC of 0.595 (0.497 to 0.685). This is not different from chance. The predicted CST was 319.6\um\ with DME and 313.6\um\ without. The logistic model gave 0.573 and the green channel 0.606. In the second round, the fovea crop with histogram matching was best on the IDRiD training images (0.632 against 0.575). It did not hold on the test sets. It gave 0.566 on IDRiD (round one 0.656), 0.537 on Messidor-2 (0.655) and 0.548 on OEFI (0.595). We kept the first-round preprocessing. The network therefore carries little thickness information to colour photographs. A colour model would need training on paired colour photographs and OCT. Its use as an extra input for DR grading is reported separately.
 
 \FloatBarrier
 %=====================================================================
 \section{Discussion}\label{sec:disc}
 %=====================================================================
-The main finding is negative for architecture design: dense OCT supervision and ensembling carried the accuracy, a seed-only ensemble of the Ebrahimi network was as accurate as the multi-encoder ensemble, and foundation-model tokens did not add accuracy even when aligned with OCT. We report this deliberately, because a benchmark on identical folds is what shows it. The contributions of the study are therefore the benchmark itself (public data, corrected index, validated label-free targets, three re-implemented methods, nested selection and within-trial ci-DME AUROCs around 0.90), biomarker read-outs from line-pooled supervision, intervals that after Mondrian calibration cover thick and edematous eyes far better than Gaussian ones, and a referral analysis against simple baselines. The uncertainty is useful for interval width, but it ranks errors worse than a simple seed spread and, for referral, does no better than ranking visits by their predicted thickness; claims that uncertainty improves fundus-based referral should therefore be tested against such baselines. Earlier colour-photograph work on trial data reported higher discrimination for thickening~\cite{arcadu2019}, with far larger training sets, other thresholds and time-domain OCT references, so the numbers are not directly comparable. The transfer to colour photographs was small and largely matched by simple crop statistics, so we regard it as exploratory.
+The main finding is negative for architecture design. Dense OCT supervision and model averaging carried the accuracy. A seed average of the Ebrahimi network was as accurate as our multi-encoder model. Foundation-model tokens did not add accuracy, even when they were aligned with OCT. We report this on purpose, because a benchmark on the same folds is what shows it.
+The contributions of the study are therefore the benchmark itself, the biomarker read-outs, the calibrated intervals and the referral test. The benchmark uses public data, a corrected index, validated label-free targets, three re-implemented methods and nested selection. Its within-trial ci-DME AUROCs are around 0.90. The biomarker read-outs come from line-pooled supervision. After Mondrian calibration, the intervals cover thick and edematous eyes far better than Gaussian ones. The referral test compares the uncertainty with simple baselines.
+The uncertainty is useful for the interval width. It ranks errors worse than a simple seed spread, however. For referral it does no better than ranking visits by their predicted thickness. Claims that uncertainty improves fundus-based referral should therefore be tested against such baselines.
+Earlier colour-photograph work on trial data reported higher discrimination for thickening~\cite{arcadu2019}. It used far larger training sets, other thresholds and time-domain OCT references, so the numbers cannot be compared directly. The transfer to colour photographs was weak on three external sets. This includes OEFI, where the same eyes had OCT. A second preprocessing round did not help. We therefore treat it as exploratory and claim thickness estimation only from IR images.
 
-The study has limitations. All data come from one device and two trials with 87 patients, and the IR images are registered to the OCT by the device, so the results apply to Spectralis IR images; external validation on another paired cohort and on standalone scanning-laser cameras is the most important next step. The trials differ in prevalence, which inflates pooled AUROCs; within-trial values are therefore reported. The boundaries were validated on 110 Duke B-scans of another scan protocol of the same device, not on OLIVES itself, the targets contain no fluid segmentation, and the main tables use the original targets, because only two architectures were retrained on the refined ones (which changed the results by less than their confidence intervals). Imperfect targets still set a ceiling on accuracy, biomarker labels exist for only 185 volumes and validate only the B-scan line, the main ci-DME label uses a single 300\um\ threshold because sex is not recorded, DeepRT was not tuned beyond its public settings, and very thick eyes are under-estimated, which is why the model is paired with referral. Finally, an equally sized ensemble of the strongest baseline reached a similar accuracy, so the benefit of the design lies in its additional outputs rather than in the CST read-out.
+The study has limitations. All data come from one device and two trials with 87 patients. The IR images are registered to the OCT by the device, so the results apply to Spectralis IR images. External validation on another paired cohort and on standalone scanning-laser cameras is the most important next step. The trials differ in prevalence, which inflates pooled AUROCs, so we also report within-trial values. The boundaries were validated on 110 Duke B-scans of another scan protocol of the same device and not on OLIVES itself. The targets contain no fluid segmentation. The main tables use the original targets, because only two architectures were retrained on the refined ones. The refined targets changed the results by less than their confidence intervals.
+Imperfect targets still limit the accuracy. Biomarker labels exist for only 185 volumes and validate only the B-scan line. The main ci-DME label uses a single 300\um\ threshold because sex is not recorded. DeepRT was not tuned beyond its public settings. Very thick eyes are under-estimated, which is why the model is paired with referral. Finally, an average of the same number of seeds of the strongest baseline reached a similar accuracy. The benefit of the design therefore lies in its additional outputs and not in the CST read-out.
 
 %=====================================================================
 \section{Conclusion}\label{sec:conc}
 %=====================================================================
-On public data and identical patient folds, a Spectralis IR image predicted the macular thickness, centre-involving DME and B-scan-level edema biomarkers with a within-trial ci-DME AUROC of about 0.90, supervised only by label-free targets from the paired OCT whose boundaries match a second human grader. Ensembling, not architecture, determined accuracy. Mondrian-calibrated intervals covered thick eyes far better than Gaussian ones, whereas for OCT referral the uncertainty was no better than the predicted thickness. Code, folds, targets and the pre-specification log are available to reviewers on request and will be released publicly on acceptance as a benchmark.
-
-\section*{Ethics statement}
-This study used only public, de-identified datasets (OLIVES, Duke DME, IDRiD, DDR and Messidor-2) under their published terms of use. No new data were collected and no ethics approval was required.
+On public data and the same patient folds, a Spectralis IR image predicted the macular thickness, centre-involving DME and B-scan-level edema biomarkers. The within-trial ci-DME AUROC was about 0.90. The only supervision was label-free targets from the paired OCT, whose boundaries match a second human grader. Model averaging, not the architecture, determined the accuracy. Mondrian-calibrated intervals covered thick eyes far better than Gaussian ones. For OCT referral, however, the uncertainty was no better than the predicted thickness. The code, the patient folds, the corrected index and the trained models are available as a benchmark (see Data availability).
 
 \section*{Data availability}
-All datasets are publicly available from their original sources~\cite{prabhushankar2022olives,chiu2015kernel,porwal2018idrid,li2019ddr,decenciere2014messidor,krause2018grader}. The corrected OLIVES index, the patient folds, the OCT-derived targets, the code and the pre-specification log are available from the corresponding author on request during review and will be made public on acceptance.
-
-\section*{CRediT authorship contribution statement}
-\textbf{Sohaib Sulman:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft. \textbf{Muhammad Atif Saeed:} Supervision, Methodology, Writing -- review \& editing. \textbf{Akhtar Jamil:} Supervision, Writing -- review \& editing.
+All datasets are publicly available from their original sources~\cite{prabhushankar2022olives,chiu2015kernel,porwal2018idrid,decenciere2014messidor,krause2018grader,hughescano2024oefi}. The code, the corrected OLIVES index, the patient folds, the target-extraction code and the protocol are available at \url{https://github.com/Sohaibsul/fundusthick}. The trained models are available at \url{https://huggingface.co/sohaibsulman/fundusthick}.
 
 \section*{Acknowledgements}
-This paper reports the first stage of the MS thesis ``CUA-Net: A Clinically Guided Uncertainty-Aware Network for Multimodal DR Segmentation'' (FAST-NUCES, Islamabad). The thesis develops uncertainty-aware analysis of diabetic retinopathy across modalities; this stage concerns OCT-supervised thickness and edema estimation from IR fundus images, and later stages address lesion segmentation and grading.
-
-\section*{Funding}
-This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
-
-\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
-During the preparation of this work the authors used Claude (Anthropic) in order to assist with code and language editing. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
-
-\section*{Declaration of competing interest}
-The authors have no competing interests to declare that are relevant to the content of this article.
+This paper reports the first stage of the MS thesis ``CUA-Net: A Clinically Guided Uncertainty-Aware Network for Multimodal DR Segmentation'' (FAST-NUCES, Islamabad). The thesis develops uncertainty-aware analysis of diabetic retinopathy across modalities. This stage concerns OCT-supervised thickness and edema estimation from IR fundus images. Later stages address lesion segmentation and grading.
 
 \FloatBarrier
 \bibliographystyle{elsarticle-num}
