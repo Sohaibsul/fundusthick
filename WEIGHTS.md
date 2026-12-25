@@ -1,10 +1,10 @@
-# Weights (sohaibsulman/fundusthick, private Hugging Face model repository)
+# Weights (sohaibsulman/fundusthick, Hugging Face model repository)
 
 https://huggingface.co/sohaibsulman/fundusthick
 
 Weights only (optimizer states removed), PyTorch `torch.load(path, map_location="cpu")` -> state dict (`*.pt`), or a folder for the aligned encoder.
 
-Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-dir weights/` (log in first; the repository is private).
+Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-dir weights/`.
 
 | File | What it is |
 |---|---|
@@ -83,7 +83,7 @@ Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-
 | `fundusthick/odf_ebrtok_dinol_s2_fold2.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
 | `fundusthick/odf_ebrtok_dinol_s2_fold3.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
 | `fundusthick/odf_ebrtok_dinol_s2_fold4.pt` | FundusThick network (token source x seed x fold); FundusThick averages the 15 networks of a fold |
-| `fundusthick_base/odf_ebrx_fold0.pt` | FundusThick-Base (no tokens), used for the colour transfer and in Paper 3 |
+| `fundusthick_base/odf_ebrx_fold0.pt` | FundusThick-Base (no tokens), used for the colour transfer |
 | `oct_ir_alignment/vam_fold0` | OCT-IR aligned token encoder (OCTCube-IR) per fold |
 | `reproductions/deeprt/odf_deeprt_fold0.pt` | reproduced DeepRT (Holmberg 2020) |
 | `reproductions/varadarajan/varadarajan_fold0.pt` | reproduced Varadarajan 2020 classifier |
@@ -99,7 +99,7 @@ Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s12_fold0.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s13_fold0.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s14_fold0.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
-| `fundusthick_base/odf_ebrx_fold1.pt` | FundusThick-Base (no tokens), used for the colour transfer and in Paper 3 |
+| `fundusthick_base/odf_ebrx_fold1.pt` | FundusThick-Base (no tokens), used for the colour transfer |
 | `oct_ir_alignment/vam_fold1` | OCT-IR aligned token encoder (OCTCube-IR) per fold |
 | `reproductions/deeprt/odf_deeprt_fold1.pt` | reproduced DeepRT (Holmberg 2020) |
 | `reproductions/varadarajan/varadarajan_fold1.pt` | reproduced Varadarajan 2020 classifier |
@@ -115,7 +115,7 @@ Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s12_fold1.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s13_fold1.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s14_fold1.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
-| `fundusthick_base/odf_ebrx_fold2.pt` | FundusThick-Base (no tokens), used for the colour transfer and in Paper 3 |
+| `fundusthick_base/odf_ebrx_fold2.pt` | FundusThick-Base (no tokens), used for the colour transfer |
 | `oct_ir_alignment/vam_fold2` | OCT-IR aligned token encoder (OCTCube-IR) per fold |
 | `reproductions/deeprt/odf_deeprt_fold2.pt` | reproduced DeepRT (Holmberg 2020) |
 | `reproductions/varadarajan/varadarajan_fold2.pt` | reproduced Varadarajan 2020 classifier |
@@ -131,7 +131,7 @@ Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s12_fold2.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s13_fold2.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s14_fold2.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
-| `fundusthick_base/odf_ebrx_fold3.pt` | FundusThick-Base (no tokens), used for the colour transfer and in Paper 3 |
+| `fundusthick_base/odf_ebrx_fold3.pt` | FundusThick-Base (no tokens), used for the colour transfer |
 | `oct_ir_alignment/vam_fold3` | OCT-IR aligned token encoder (OCTCube-IR) per fold |
 | `reproductions/deeprt/odf_deeprt_fold3.pt` | reproduced DeepRT (Holmberg 2020) |
 | `reproductions/varadarajan/varadarajan_fold3.pt` | reproduced Varadarajan 2020 classifier |
@@ -147,7 +147,7 @@ Download everything: `huggingface-cli download sohaibsulman/fundusthick --local-
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s12_fold3.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s13_fold3.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
 | `reproductions/ebrahimi_seed_ensemble/odf_ebr_s14_fold3.pt` | reproduced Ebrahimi 2026 U-Net, extra seeds of the equal-size seed ensemble |
-| `fundusthick_base/odf_ebrx_fold4.pt` | FundusThick-Base (no tokens), used for the colour transfer and in Paper 3 |
+| `fundusthick_base/odf_ebrx_fold4.pt` | FundusThick-Base (no tokens), used for the colour transfer |
 | `oct_ir_alignment/vam_fold4` | OCT-IR aligned token encoder (OCTCube-IR) per fold |
 | `reproductions/deeprt/odf_deeprt_fold4.pt` | reproduced DeepRT (Holmberg 2020) |
 | `reproductions/varadarajan/varadarajan_fold4.pt` | reproduced Varadarajan 2020 classifier |

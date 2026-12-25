@@ -1,14 +1,12 @@
-# FundusThick: OCT-supervised retinal thickness and DME from near-infrared fundus images (Paper 1 / Stage A of CUA-Net)
+# FundusThick: OCT-supervised retinal thickness and DME from near-infrared fundus images
 
-> Research repository of the MS thesis *CUA-Net: A Clinically Guided Uncertainty-Aware Network for Multimodal DR Segmentation*
-> (Sohaib Sulman, FAST-NUCES Islamabad; supervisor Dr. Akhtar Jamil, co-supervisor Mr. Atif Saeed). Part of three repositories:
-> `fundusthick` (Paper 1, Stage A), `posh-net` (Paper 2, Stage B), `cuanet-grading` (Paper 3, Stage C and the end-to-end pipeline).
+> Code, results and protocol of the paper *Macular Thickness and Centre-Involving Diabetic Macular Edema from Infrared Fundus Images: A Controlled Benchmark of OCT-Supervised Methods on Public Data* (Sohaib Sulman, Akhtar Jamil, Muhammad Atif Saeed, Alaa Ali Hameed, Roland Aydin).
 
 ## What this repository is
 FundusThick learns, from paired **near-infrared (IR) fundus images and OCT volumes**, to predict from the IR image alone:
 a macular **thickness map** (56 x 56 cells), its **uncertainty** (heteroscedastic head), the **central subfield thickness (CST)**,
 **centre-involving DME** (CST >= 300 um) and **nine OCT biomarkers** (line-pooled B-scan heads). OCT is used **only to build the
-training targets**; no manual label is used for training. It is Stage A of the CUA-Net thesis and Paper 1.
+training targets**; no manual label is used for training.
 
 Main results (OLIVES, 87 patients, 759 visits with clinical CST, patient-level 5-fold, out of fold, refined v3 targets):
 automatic OCT boundaries match a second human grader on Duke DME (4.8 / 5.0 um vs 4.9 um); ci-DME trial-stratified AUROC 0.891
@@ -41,7 +39,7 @@ Every code folder has a `FILES.md` with one line per script taken from the scrip
    Validate the boundaries on Duke DME with the scripts in `src/target_validation/` (`p1e1_*.py`).
 4. **Tokens (optional design option):** cache the frozen tokens with `src/tokens/cache_ir_tokens.py` / `cache_fm_tokens.py`.
 5. **Train:** `python src/train/train_odf.py --arch ebrtok --enc f|zs|rfg|dinol --loss nll ...` (token variants) or `--arch ebrahimi` (no tokens), once per fold and seed
-   (see the argument list at the top of the script and the commands recorded in `docs/protocol_log.md`).
+   (see the argument list at the top of the script and the commands recorded in `docs/protocol.md`).
    **FundusThick** (the reported model) averages, in each fold, the predictions of 15 networks: 5 token sources (`odf_ebr`, `odf_ebrtok`, `odf_ebrtok_zs`, `odf_ebrtok_rfg`, `odf_ebrtok_dinol`) x 3 seeds.
 6. **Evaluate:** `python src/eval/eval_odf.py <tags>` (main table), `src/eval/eval_metrics_p1.py` (extended metrics),
    `src/eval/eval_uncert.py` (uncertainty, conformal intervals, referral), `reproductions/eval_baselines.py` (published methods).
@@ -89,7 +87,7 @@ All final weights (and the weights of the reproduced methods) are in the private
 **[sohaibsulman/fundusthick](https://huggingface.co/sohaibsulman/fundusthick)**. The full list with one line per file is in [`WEIGHTS.md`](WEIGHTS.md).
 
 ## Protocol
-Every experiment was registered in `docs/protocol_log.md` (dated entry: data, model, metric and decision rule) **before** its test
+Every experiment was registered in `docs/protocol.md` (dated entry: data, model, metric and decision rule) **before** its test
 result was read; choices were made on validation data only, test sets were scored once, and results are reported whatever their sign.
 Paired bootstrap (2,000 resamples, seed 0); a 95 % interval that excludes zero is called significant.
 
