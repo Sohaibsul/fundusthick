@@ -45,6 +45,8 @@ Every code folder has a `FILES.md` with one line per script taken from the scrip
    `src/eval/eval_uncert.py` (uncertainty, conformal intervals, referral), `reproductions/eval_baselines.py` (published methods).
 7. **Without training:** download the weights below and run the evaluation scripts directly on them.
 
+`src/data/splits/olives_duplicate_groups.csv`: the 193 exact duplicate pairs (identical IR image and OCT volume) of the index, as row ids (`rid`) and group number; no pair crosses the patient folds.
+
 ## Revision code (`src/revision/`)
 | Folder | Content |
 |---|---|
