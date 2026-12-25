@@ -1,0 +1,21 @@
+FundusThick - DeepRT | auc | +0.135 [+0.076, +0.210] | p 0.000 | Holm 0.000
+FundusThick - DeepRT | r | +0.407 [+0.305, +0.498] | p 0.000 | Holm 0.000
+FundusThick - DeepRT | mae | -12.221 [-18.000, -7.231] | p 0.000 | Holm 0.000
+FundusThick - Varadarajan, clinical labels | auc | +0.047 [+0.014, +0.087] | p 0.004 | Holm 0.036
+FundusThick - Varadarajan, OCT-derived labels | auc | +0.035 [+0.003, +0.071] | p 0.035 | Holm 0.245
+FundusThick - Ebrahimi, single | auc | +0.025 [-0.001, +0.054] | p 0.067 | Holm 0.402
+FundusThick - Ebrahimi, single | r | +0.048 [-0.007, +0.107] | p 0.086 | Holm 0.430
+FundusThick - Ebrahimi, single | mae | -1.382 [-3.969, +1.291] | p 0.334 | Holm 1.000
+FundusThick - Ebrahimi, seed average | auc | -0.006 [-0.018, +0.006] | p 0.371 | Holm 1.000
+FundusThick - Ebrahimi, seed average | r | +0.018 [-0.006, +0.039] | p 0.136 | Holm 0.544
+FundusThick - Ebrahimi, seed average | mae | +0.594 [-1.115, +2.077] | p 0.481 | Holm 1.000
+FundusThick - FundusThick, single network | auc | +0.023 [+0.004, +0.049] | p 0.012 | Holm 0.096
+FundusThick - FundusThick, single network | r | +0.040 [+0.012, +0.077] | p 0.003 | Holm 0.030
+FundusThick - FundusThick, single network | mae | -4.393 [-6.910, -2.018] | p 0.000 | Holm 0.000
+Ebrahimi, seed average - Ebrahimi, single | auc | +0.031 [+0.001, +0.064] | p 0.044
+Ebrahimi, seed average - Ebrahimi, single | r | +0.030 [-0.015, +0.083] | p 0.212
+Ebrahimi, seed average - Ebrahimi, single | mae | -1.976 [-4.411, +0.511] | p 0.139
+FundusThick+ - FundusThick | auc | -0.027 [-0.078, +0.012] | p 0.219
+FundusThick+ - FundusThick | r | +0.003 [-0.048, +0.052] | p 0.889
+FundusThick+ - FundusThick | mae | +3.114 [-0.748, +7.367] | p 0.150
+FundusThick+ - Varadarajan, clinical labels | auc | +0.019 [-0.034, +0.066] | p 0.391
