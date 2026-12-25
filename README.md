@@ -1,6 +1,6 @@
 # FundusThick: OCT-supervised retinal thickness and DME from near-infrared fundus images (Paper 1 / Stage A of CUA-Net)
 
-> Private research repository of the MS thesis *CUA-Net: A Clinically Guided Uncertainty-Aware Network for Multimodal DR Segmentation*
+> Research repository of the MS thesis *CUA-Net: A Clinically Guided Uncertainty-Aware Network for Multimodal DR Segmentation*
 > (Sohaib Sulman, FAST-NUCES Islamabad; supervisor Dr. Akhtar Jamil, co-supervisor Mr. Atif Saeed). Part of three repositories:
 > `fundusthick` (Paper 1, Stage A), `posh-net` (Paper 2, Stage B), `cuanet-grading` (Paper 3, Stage C and the end-to-end pipeline).
 
@@ -10,22 +10,22 @@ a macular **thickness map** (56 x 56 cells), its **uncertainty** (heteroscedasti
 **centre-involving DME** (CST >= 300 um) and **nine OCT biomarkers** (line-pooled B-scan heads). OCT is used **only to build the
 training targets**; no manual label is used for training. It is Stage A of the CUA-Net thesis and Paper 1.
 
-Main results (OLIVES, 87 patients, 759 visits with clinical CST, patient-level 5-fold, out of fold):
-label-free OCT boundaries match a second human grader on Duke DME (4.8 / 5.0 um vs 4.9 um); ci-DME trial-stratified AUROC 0.899
-(pooled 0.938 with nested selection); biomarker AUROCs 0.80-0.89; Mondrian-calibrated intervals cover 89.9 % of edematous eyes
-(Gaussian 79.8 %); for OCT referral the uncertainty is not better than the predicted thickness. An equal-size seed ensemble of the
-strongest re-implemented baseline is as accurate as FundusThick (averaging many networks, not the architecture, decides accuracy).
+Main results (OLIVES, 87 patients, 759 visits with clinical CST, patient-level 5-fold, out of fold, refined v3 targets):
+automatic OCT boundaries match a second human grader on Duke DME (4.8 / 5.0 um vs 4.9 um); ci-DME trial-stratified AUROC 0.891
+(pooled 0.938), CST r 0.767, MAE 29.4 um; biomarker AUROCs 0.80-0.89; for OCT referral the uncertainty is not better than the
+predicted thickness. A seed average of the strongest baseline, trained under the same protocol, is as accurate as FundusThick.
+On an unseen external cohort (FairVision DR) the thickness did not transfer (r 0.12).
 
 ## Repository layout
 | Folder | Content |
 |---|---|
-| `src/data/` | label-free OCT thickness targets (`build_targets.py`, `oct_thickness.py`), OLIVES index, IR-OCT box registration, DME label checks |
+| `src/data/` | automatic OCT thickness targets (`build_targets.py`, `oct_thickness.py`), OLIVES index, IR-OCT box registration, DME label checks |
 | `src/target_validation/` | validation of the automatic ILM/BM boundaries on Duke DME (graph search, U-Net, leave-one-subject-out) |
 | `src/tokens/` | caching of frozen foundation-model tokens (RETFound-Green, DINOv2-L, OCTCube) and the OCT-IR aligned encoder (`oct_alignment/`) |
 | `src/train/` | `train_odf.py`: FundusThick training (`--arch`, `--enc` token source, `--loss` heteroscedastic, biomarker heads); `train_dme_cls.py` |
 | `src/eval/` | out-of-fold evaluation: maps, CST, ci-DME, biomarkers, uncertainty, conformal intervals, referral, seeds |
 | `src/colour_transfer/` | exploratory transfer to colour photographs (red/green channel, crop-statistics control, Messidor-2 DME, OEFI with paired OCT, second preprocessing round); results in `results/colour_transfer/` |
-| `reproductions/` | evaluation of the three re-implemented published methods (DeepRT, Ebrahimi U-Net, Varadarajan classifier; they are trained with `src/train/train_odf.py --arch ...`) |
+| `reproductions/` | evaluation of the three published methods trained under the same protocol (DeepRT, Ebrahimi U-Net, Varadarajan classifier; they are trained with `src/train/train_odf.py --arch ...`) |
 | `tools/figures/` | Figure and table scripts of the paper (the manuscript is added after publication) |
 | `results/` | summary tables written by the evaluation scripts (`METRICS_P1.md`, `ODF_SUMMARY*.md`, `UNCERT_SUMMARY.md`, ...) |
 | `docs/` | `protocol_log.md` (dated pre-registration of every experiment), `PATHS.md` (absolute paths used by the scripts) |
@@ -48,18 +48,18 @@ Every code folder has a `FILES.md` with one line per script taken from the scrip
 7. **Without training:** download the weights below and run the evaluation scripts directly on them.
 
 ## Reproductions of published methods
-`reproductions/` re-implements three published thickness / DME methods on the **same patient folds** as FundusThick:
-DeepRT (Holmberg et al., Nat. Mach. Intell. 2020, doi:10.1038/s42256-020-00247-1), the IR U-Net of Ebrahimi et al.
-(J. Pers. Med. 2026, doi:10.3390/jpm16070361; also trained with 15 seeds for the equal-size seed ensemble) and the classifier of
-Varadarajan et al. (Nat. Commun. 2020, doi:10.1038/s41467-019-13922-8). They are trained with `src/train/train_odf.py --arch deeprt | ebrahimi`
+`reproductions/` trains three published thickness / DME methods under the same protocol on the **same patient folds** as FundusThick:
+DeepRT (Holmberg, Nat. Mach. Intell. 2020, doi:10.1038/s42256-020-00247-1), the IR U-Net of Ebrahimi
+(J. Pers. Med. 2026, doi:10.3390/jpm16070361; also trained with 15 seeds for the seed average) and the classifier of
+Varadarajan (Nat. Commun. 2020, doi:10.1038/s41467-019-13922-8). They are trained with `src/train/train_odf.py --arch deeprt | ebrahimi`
 and `src/train/train_dme_cls.py` (classifier) and evaluated with `reproductions/eval_baselines.py`; their weights are in `reproductions/` of the HF repository.
 
 ## Datasets (public; download from the official sources described in these papers)
-- OLIVES (Prabhushankar et al., NeurIPS 2022 Datasets and Benchmarks): Spectralis IR images + OCT volumes, Prime and TREX-DME trials
-- Duke DME dataset (Chiu et al., Biomed. Opt. Express 2015, doi:10.1364/BOE.6.001172): 110 B-scans with two graders
-- IDRiD (Porwal et al., Data 2018, doi:10.3390/data3030025): A. Segmentation (81 images) and B. Disease Grading
-- Messidor-2 (Decenciere et al., Image Anal. Stereol. 2014, doi:10.5566/ias.1155) with the adjudicated grades of Krause et al. (Ophthalmology 2018, doi:10.1016/j.ophtha.2018.01.034)
-- OEFI (Hughes-Cano et al., Comput. Biol. Med. 2024, doi:10.1016/j.compbiomed.2024.107979): colour photographs and OCT B-scans of the same eyes (exploratory colour test only)
+- OLIVES (Prabhushankar, NeurIPS 2022 Datasets and Benchmarks): Spectralis IR images + OCT volumes, Prime and TREX-DME trials
+- Duke DME dataset (Chiu, Biomed. Opt. Express 2015, doi:10.1364/BOE.6.001172): 110 B-scans with two graders
+- IDRiD (Porwal, Data 2018, doi:10.3390/data3030025): A. Segmentation (81 images) and B. Disease Grading
+- Messidor-2 (Decenciere, Image Anal. Stereol. 2014, doi:10.5566/ias.1155) with the adjudicated grades of Krause (Ophthalmology 2018, doi:10.1016/j.ophtha.2018.01.034)
+- OEFI (Hughes-Cano, Comput. Biol. Med. 2024, doi:10.1016/j.compbiomed.2024.107979): colour photographs and OCT B-scans of the same eyes (exploratory colour test only)
 
 ## Data splits
 
@@ -82,7 +82,7 @@ Paired bootstrap (2,000 resamples, seed 0); a 95 % interval that excludes zero i
 ## Notes
 - Research code: each script is one experiment and records its purpose, inputs and outputs in its header (see `FILES.md` in each folder).
 - Absolute paths: see `docs/PATHS.md` and `tools/set_paths.py`.
-- Status: private until the paper is published; all rights reserved.
+- Status: research code accompanying the papers; all rights reserved.
 
 ## Contact
 Sohaib Sulman, Department of Data Science and Artificial Intelligence, National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad, Pakistan. Email: i248068@isb.nu.edu.pk
