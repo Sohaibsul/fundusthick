@@ -47,6 +47,20 @@ Every code folder has a `FILES.md` with one line per script taken from the scrip
    `src/eval/eval_uncert.py` (uncertainty, conformal intervals, referral), `reproductions/eval_baselines.py` (published methods).
 7. **Without training:** download the weights below and run the evaluation scripts directly on them.
 
+## Revision code (`src/revision/`)
+| Folder | Content |
+|---|---|
+| `common/` | shared helpers: calibrated CST read-out, map metrics |
+| `audit/` | index flow, exact-duplicate check, de-duplicated re-evaluation |
+| `design/` | 2x2 loss / biomarker-head design, token regeneration, resolution and learning curve |
+| `analyses/` | version without biomarker labels, within-trial results, cross-fitted selection, uncertainty |
+| `robustness/` | image perturbation test |
+| `v3_targets/` | retraining of all methods on the refined (v3) targets |
+| `v3_eval/` | main tables, paired comparisons and figures on v3 |
+| `external_fairvision/` | pre-registered external test on FairVision DR (scored once, no training) |
+
+Scripts use the absolute data paths of the original machine; set them at the top of each script. Results are in `results/revision/`.
+
 ## Reproductions of published methods
 `reproductions/` trains three published thickness / DME methods under the same protocol on the **same patient folds** as FundusThick:
 DeepRT (Holmberg, Nat. Mach. Intell. 2020, doi:10.1038/s42256-020-00247-1), the IR U-Net of Ebrahimi
