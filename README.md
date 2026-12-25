@@ -26,7 +26,7 @@ strongest re-implemented baseline is as accurate as FundusThick (averaging many 
 | `src/eval/` | out-of-fold evaluation: maps, CST, ci-DME, biomarkers, uncertainty, conformal intervals, referral, seeds |
 | `src/colour_transfer/` | exploratory transfer to colour photographs (red/green channel, crop-statistics control, Messidor-2 DME, OEFI with paired OCT, second preprocessing round); results in `results/colour_transfer/` |
 | `reproductions/` | evaluation of the three re-implemented published methods (DeepRT, Ebrahimi U-Net, Varadarajan classifier; they are trained with `src/train/train_odf.py --arch ...`) |
-| `paper/` | LaTeX source of Paper 1, figures and the figure scripts |
+| `tools/figures/` | Figure and table scripts of the paper (the manuscript is added after publication) |
 | `results/` | summary tables written by the evaluation scripts (`METRICS_P1.md`, `ODF_SUMMARY*.md`, `UNCERT_SUMMARY.md`, ...) |
 | `docs/` | `protocol_log.md` (dated pre-registration of every experiment), `PATHS.md` (absolute paths used by the scripts) |
 
